@@ -91,9 +91,9 @@
 clear; clc;
 
 %% ================= USER SETTINGS =================
-data_folder = '/Volumes/MACData/Data/Data_Xia/CJ287/Xia_Train_15Pulses_6_200Hz_30uA';
+data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses5_100Hz_30uA'
 rec_tag     = 'RandomEvent';   % file = *.sp_xia_TrainRecovery_<rec_tag>.mat in data_folder  ('' = the untagged v1 file)
-rec_file    = '/Volumes/MACData/Data/Data_Xia/CJ287/Xia_Train_15Pulses_6_200Hz_30uA/Xia_Train_15Pulses_6_200Hz_30uA.sp_xia_TrainRecovery_RandomEvent.mat';          % '' = find by rec_tag; otherwise the full path (overrides rec_tag)
+rec_file    = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses5_100Hz_30uA/Xia_15Pulses5_100Hz_30uA.sp_xia_TrainRecovery_RandomEvent.mat';% '' = find by rec_tag; otherwise the full path (overrides rec_tag)
 FS          = 30000;       % used only if the recovery file has no FS
 
 patternConds = [];         % FINAL condition number(s) of the patterns to check; [] = all sim / AB / BA patterns found

@@ -37,42 +37,58 @@
 clear; clc;
 
 %% ================= USER SETTINGS =================
-data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses1_100Hz_30uA';
+data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses3_100Hz_30uA';
 rec_tag     = '';          % '' = *.sp_xia_TrainRecovery.mat (only used to read the condition table and trial list)
 rec_file    = '';          % full path (overrides rec_tag)
 
 % paste the rows printed by the bad-trial check here, then edit them
 entries = {  
     'sim',          1,    1,   [];
-    'sim',          2,    2,   [];
-    'sim',          3,    3,   [];
-    'sim',          4,    4,   [];
+    'sim',          2,    2,   [6];
+    'sim',          3,    3,   [6 9];
+    'sim',          4,    4,   [6 9];
     'sim',          5,    5,   [];
-    'sim',          6,    6,   [];
-    'sim',          7,    7,   [];
+    'sim',          6,    6,   [4];
+    'sim',          7,    7,   [1];
     'sim',          8,    8,   [];
-    'sim',          9,    9,   [];
+    'sim',          9,    9,   [1 12];
     'sim',         10,   10,   [];
-    'sim',         11,   11,   [];
-    'sim',         12,   12,   [];
-    'sim',         13,   13,   [];
+    'sim',         11,   11,   [3 6];
+    'sim',         12,   12,   [6 7 11];
+    'sim',         13,   13,   [6 ];
     'sim',         14,   14,   [];
     'sim',         15,   15,   [];
-    'seq B->A',     1,   17,   [];
-    'seq B->A',     2,   19,   [];
-    'seq B->A',     3,   21,   [];
-    'seq B->A',     4,   23,   [];
-    'seq B->A',     5,   25,   [];
-    'seq B->A',     6,   27,   [];
-    'seq B->A',     7,   29,   [];
-    'seq B->A',     8,   31,   [];
-    'seq B->A',     9,   33,   [];
-    'seq B->A',    10,   35,   [1,12];
-    'seq B->A',    11,   37,   [];
-    'seq B->A',    12,   39,   [1,6];
-    'seq B->A',    13,   41,   [1,4];
-    'seq B->A',    14,   43,   [];
-    'seq B->A',    15,   45,   [];
+    'seq A->B',     1,   17,   [];
+    'seq A->B',     2,   19,   [];
+    'seq A->B',     3,   21,   [];
+    'seq A->B',     4,   23,   [];
+    'seq A->B',     5,   25,   [];
+    'seq A->B',     6,   27,   [2];
+    'seq A->B',     7,   29,   [];
+    'seq A->B',     8,   31,   [];
+    'seq A->B',     9,   33,   [];
+    'seq A->B',    10,   35,   [5];
+    'seq A->B',    11,   37,   [];
+    'seq A->B',    12,   39,   [];
+    'seq A->B',    13,   41,   [];
+    'seq A->B',    14,   43,   [5];
+    'seq A->B',    15,   45,   [2 10];
+    'seq B->A',     1,   47,   [7 13];
+    'seq B->A',     2,   49,   [6 10];
+    'seq B->A',     3,   51,   [4];
+    'seq B->A',     4,   53,   [];
+    'seq B->A',     5,   55,   [];
+    'seq B->A',     6,   57,   [12];
+    'seq B->A',     7,   59,   [];
+    'seq B->A',     8,   61,   [8];
+    'seq B->A',     9,   63,   [];
+    'seq B->A',    10,   65,   [];
+    'seq B->A',    11,   67,   [];
+    'seq B->A',    12,   69,   [];
+    'seq B->A',    13,   71,   [4];
+    'seq B->A',    14,   73,   [];
+    'seq B->A',    15,   75,   [];
+
     };
 
 mode      = 'replace';     % 'replace' | 'new'

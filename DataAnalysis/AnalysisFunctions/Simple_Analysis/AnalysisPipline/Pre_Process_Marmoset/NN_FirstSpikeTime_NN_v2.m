@@ -51,11 +51,11 @@ clear all; clc;
 analysisPath = '/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/';
                     % added to the MATLAB path (needed for cleanTrig_sabquick only)
 
-data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses6_100Hz_30uA';
+data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses3_100Hz_30uA';
                     % folder holding this dataset's trigger (*.trig.dat) and
                     % stim-protocol (*_exp_datafile_*.mat) files.
 
-times_file = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses6_100Hz_30uA/Xia_15Pulses6_100Hz_30uA.sp_xia_filtered.mat';
+times_file = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses3_100Hz_30uA/Xia_15Pulses3_100Hz_30uA.sp_xia_filtered.mat';
                     % the FILTERED spike-times file (sp_clipped) of this same dataset.
 
 

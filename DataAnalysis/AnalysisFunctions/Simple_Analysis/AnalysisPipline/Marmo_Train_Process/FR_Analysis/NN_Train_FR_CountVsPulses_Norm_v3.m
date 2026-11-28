@@ -49,7 +49,7 @@ patternConds = [];         % FINAL condition number(s) of the patterns; [] = all
 chRange      = 1:32;       % manual channel list: used when no responsive-channel file / pattern entry exists
 useRespChn   = true;       % true = use <folder>.FR_RespChn.mat when it exists
 chSetMode    = 'union';  % 'pattern' | 'intersect' | 'union'
-useBadTrials = true;       % true = use <folder>.FR_BadTrials.mat when it exists
+useBadTrials = false;       % true = use <folder>.FR_BadTrials.mat when it exists
 resp_file    = '';         % '' = <data_folder>/<folder name>.FR_RespChn.mat
 bad_file     = '';         % '' = <data_folder>/<folder name>.FR_BadTrials.mat
 

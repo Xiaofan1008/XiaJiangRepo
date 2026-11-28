@@ -51,9 +51,9 @@ clear all; clc;
 %% ================= USER SETTINGS =================
 analysisPath = '/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/';
 
-data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses5_100Hz_30uA';
+data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses6_100Hz_30uA';
 
-times_file = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses5_100Hz_30uA/Xia_15Pulses5_100Hz_30uA.sp_xia_filtered.mat';
+times_file = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses6_100Hz_30uA/Xia_15Pulses6_100Hz_30uA.sp_xia_filtered.mat';
                    % the FILTERED spike-times file of this dataset (same one used in step 1).
                    % The other files are found next to it by name:
                    %   *.sp_xia_waveforms_filtered.mat  (if do_waveforms)
@@ -68,10 +68,10 @@ FS = 30000;
 sim_default  = [10 10 100 10];  % simultaneous pattern, every level not listed in sim_override
 sim_override = [
                 % 100Hz
-                2,10,10,80,10;
-                3,10,10,80,10;
-                8,10,10,80,10;
-                9,10,10,80,10;
+                % 2,10,10,80,10;
+                % 3,10,10,80,10;
+                8,10,10,60,10;
+                9,10,10,50,10;
                 10,10,10,30,10;
                 11,10,10,10,10;
                 12,10,10,10,10;
@@ -106,14 +106,16 @@ seq_override = [
                 % 21,10,10,60,5;
                 % 22,10,10,60,5;
 
-                23,10,10,60,5;
-                24,10,10,60,5;
+                21,10,10,60,5;
+                22,10,10,60,5;
+                23,10,10,50,5;
+                24,10,10,50,5;
                 25,10,10,40,5;
                 26,10,10,40,5;
-                27,10,10,30,5;
-                28,10,10,30,5;
-                29,10,10,15,5;
-                30,10,10,15,20;
+                27,10,10,15,5;
+                28,10,10,15,5;
+                29,10,10,5,5;
+                30,10,10,5,20;
 
 
                 % 23,10,10,50,5;

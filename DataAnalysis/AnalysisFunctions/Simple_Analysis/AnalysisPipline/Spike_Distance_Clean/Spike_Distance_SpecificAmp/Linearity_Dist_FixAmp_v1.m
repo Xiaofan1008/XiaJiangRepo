@@ -54,8 +54,8 @@ DatasetPairs(2).simseq_dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX037/Xi
 DatasetPairs(2).single_spike_file     = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_filtered.mat';
 DatasetPairs(2).single_dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_500_700um_Single1';
 
-Channel_Range = 1:64;
-Use_RespondingChannels = true;   % as in SpikeTRatio_v4
+Channel_Range = 1:16;
+Use_RespondingChannels = false;   % as in SpikeTRatio_v4
 Electrode_Type = 3;              % 0 rigid | 1 flexible | 2 four-shank | 3 64chn+32chn hybrid
 FS_fallback    = 30000;
 
@@ -68,7 +68,7 @@ Distance_Tol_um = 1;
 Distances_To_Show = [];          % [] = all; otherwise e.g. [100 300 500]
 
 % ---- amplitudes and their bad-trial files ----
-Amps_To_Plot = [5];             % e.g. 10  or  [5 10]  or  [3 5 10]
+Amps_To_Plot = [10];             % e.g. 10  or  [5 10]  or  [3 5 10]
 BadTrial_Tags = 'auto';          % 'auto' -> '<amp>uA' for every amplitude; or a cell, one tag per amplitude,
                                  % e.g. {'3uA','5uA','10uA'} (same order as Amps_To_Plot)
 Missing_BadFile = 'warn';        % 'warn' = continue uncleaned (flagged in output) | 'error' = stop

@@ -51,14 +51,14 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 % All SINGLE datasets of ONE animal (every distance block).
 SingleDatasets = struct('spike_file',{},'dataset_folder',{});
 
-SingleDatasets(1).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_100_400um_Single1/Xia_Linearity_S1_100_400um_Single1.sp_xia_filtered.mat';
-SingleDatasets(1).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_100_400um_Single1';
+SingleDatasets(1).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_100_400um_Single1/Xia_Linearity_S1_100_400um_Single1.sp_xia_filtered.mat';
+SingleDatasets(1).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_100_400um_Single1';
 
-SingleDatasets(2).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_filtered.mat';
-SingleDatasets(2).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_500_700um_Single1';
+SingleDatasets(2).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_filtered.mat';
+SingleDatasets(2).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_Single1';
 
 Anchor_Channel = 1;              % the cleaned anchor electrode (Ch1)
-Channel_Range  = 1:64;
+Channel_Range  = 1:16;
 Electrode_Type = 3;              % 0 rigid | 1 flexible | 2 four-shank | 3 64chn+32chn hybrid
 FS_fallback    = 30000;
 
@@ -66,7 +66,7 @@ baseline_win_ms = [-50 -5];
 analysis_win_ms = [0 20];
 
 Amp_Tol_uA     = 0.001;
-Amps_To_Show   = [5];             % [] = all amplitudes; otherwise e.g. [5 10]
+Amps_To_Show   = [10];             % [] = all amplitudes; otherwise e.g. [5 10]
 Electrodes_To_Show = [];         % [] = every ChB; otherwise e.g. [3 5 7] (stim channel numbers)
 
 % ---- rules (spikes per channel per trial, PLACEHOLDERS) ----

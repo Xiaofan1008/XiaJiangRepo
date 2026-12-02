@@ -1,0 +1,118 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww15960\viewh16080\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 ====================================================================\
+Rat Linearity Analysis - PROCEDURE NOTE\
+Code root: /Volumes/MACData/Data/Data_Xia/AnalysisFunctions/Simple_Analysis/AnalysisPipline/\
+====================================================================\
+\
+--------------------------------------------------------------------\
+SHARED: PRE-PROCESSING            folder: Pre_Process/\
+--------------------------------------------------------------------\
+A. Spike data - every Single and SimSeq folder, both blocks\
+\
+  1. \uc0\u9654  run_preprocess_v1.m\
+        output: <name>.mu_sab.dat\
+\
+  2. \uc0\u9654  Spike_Process_WaveAdd_SepHeadStage_v3.m\
+        output: .sp_xia.mat, .sp_xia_waveforms.mat\
+        optional check: \uc0\u9654  Pre_Raster_PSTH_v2.m\
+\
+  3. \uc0\u9654  Spike_Filtering/SpikeFiltering_PCA_ReasonSave_v3.m\
+        output: .sp_xia_filtered.mat, .sp_xia_waveforms_filtered.mat, .sp_xia_rejectlog.mat\
+        check:  \uc0\u9654  Spike_Filtering/QC_Waveform_Check_RejectReason_v3.m\
+\
+B. Sequential recovery - SimSeq folders only\
+   (matching Single folder must be filtered first: Ch1 single = substitution source)\
+\
+  4. \uc0\u9654  Spike_Stitch/FirstSpikeTime_v1.m\
+        output: .sp_xia_FirstSpikeTimes.mat\
+\
+  5. \uc0\u9654  Spike_Stitch/SpikeRecovery_v1.m\
+        output: .sp_xia_stitched.mat, .sp_xia_waveforms_stitched.mat\
+        check:  \uc0\u9654  Spike_Stitch/SpikeRecovery_RasterCheck_v1.m\
+\
+--------------------------------------------------------------------\
+PROCEDURE 1: LINEARITY vs DISTANCE - RESPONSE STRENGTH\
+             (fixed channel range per amplitude)\
+--------------------------------------------------------------------\
+  1. Decide CHANNEL RANGE PER AMPLITUDE (stim shank), write it down\
+     \uc0\u9654  Spike_Distance_Clean/Linearity_Response_ChnRange_Check_v1.m\
+        nothing saved; all channels in 1 figure per condition + overview per amplitude\
+        run once with both Single folders, once with both SimSeq folders\
+        try ranges in Channel_Range_By_Amp (green frame / box), then write the final table down\
+        -> the SAME Channel_Range_By_Amp table goes into steps 2-5\
+\
+  --- folder: Spike_Distance_Clean/ ---\
+\
+  2. Ch1 singles - bad trials\
+     \uc0\u9654  FirstChn_check_v2.m        (check)\
+     \uc0\u9654  FirstChn_BadTrials_v2.m    (entry / save)\
+\
+  3. Other singles - bad trials\
+     \uc0\u9654  SingleChn_Check_v2.m       (check)\
+     \uc0\u9654  SingleChn_BadTrials_v2.m   (entry / save)\
+\
+  4. Paired (Sim/Seq) - bad trials, one amplitude at a time\
+     \uc0\u9654  SimSeq_BadTrial_Check_Amp_v2.m                            (check)\
+     \uc0\u9654  SimSeq_BadTrial_Amp_v2.m                                  (entry, set Amp = 3 / 5 / 10)\
+\
+  5. Linearity vs distance, per amplitude\
+     \uc0\u9654  Spike_Distance_SpecificAmp/Linearity_Dist_FixAmp_v2.m        (plot only)\
+     \uc0\u9654  Spike_Distance_SpecificAmp/Linearity_Dist_FixAmp_Save_v2.m   (plot + save result file)\
+\
+  Rules:\
+  - Same channel range in steps 2-5 for a given amplitude\
+  - Same Channel_Range_By_Amp table in the paired check and both linearity scripts (no responding channels)\
+  - One amplitude at a time\
+  - Singles before paired\
+  - Entry scripts v2 read the trial list from the _exp_datafile_ (no TrialSpikeCounts.mat needed)\
+  - Bad-trial files: singles  <base>_BadTrials_Response.mat\
+                     paired   <base>_<amp>uA_BadTrials_Response.mat  (e.g. _5uA_)\
+\
+--------------------------------------------------------------------\
+PROCEDURE 2: RESPONDING CHANNELS / RESPONDING AREA\
+             (per-condition lists)       folder: Pre_Process/Responding_Chn/\
+--------------------------------------------------------------------\
+  1. Singles - both blocks in Blocks\
+     \uc0\u9654  RespChn_Check_saveAuto_v3.m   (check + auto file + paste rows)\
+     \uc0\u9654  RespChn_Override_v1.m         (final lists)\
+        each block decided on its own data: block column 'B1' / 'B2'\
+\
+  2. SimSeq - both blocks in Blocks, one pair at a time\
+     (Sets_To_Show = both orders of a pair, e.g. [1 3])\
+     \uc0\u9654  RespChn_Check_saveAuto_v3.m\
+     \uc0\u9654  RespChn_Override_v1.m\
+\
+  3. Repeat until the override checklist says COMPLETE for every block\
+\
+  4. Responding area vs distance / layer\
+     \uc0\u9654  (script still to be built)\
+\
+  Rules:\
+  - _RespChnAuto.mat = recommendations only\
+  - Only RespChn_Override_v1.m writes the final lists (_RespondingChannels.mat)\
+  - do_save = false is a dry run; set true to write\
+\
+--------------------------------------------------------------------\
+LINK BETWEEN THE TWO PROCEDURES: BAD TRIALS\
+--------------------------------------------------------------------\
+  - One set of bad-trial files, made in Procedure 1 (steps 2-4)\
+  - Reused in Procedure 2:\
+     \uc0\u9654  RespChn_Check_saveAuto_v3.m  with  BadTrial_Mode = 'auto'\
+  - Do Procedure 2 after Procedure 1 steps 2-4,\
+    OR first pass with BadTrial_Mode = 'none', re-check later\
+\
+--------------------------------------------------------------------\
+GENERAL REMINDERS\
+--------------------------------------------------------------------\
+  - Singles before SimSeq everywhere (stitching and predictions use the singles)\
+  - Every *_Check script only looks; nothing is saved until the\
+    entry / override script is run\
+  - Optional (layers):\
+     \uc0\u9654  Strobe/lfp_csd_96chs_v3.m   (flash LFP/CSD, single shank)\
+====================================================================}

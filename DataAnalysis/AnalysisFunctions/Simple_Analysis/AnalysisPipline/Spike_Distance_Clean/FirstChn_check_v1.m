@@ -61,17 +61,17 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 % entries as needed (copy a block and increment the index).
 SingleDatasets = struct('spike_file',{},'dataset_folder',{});
 
-SingleDatasets(1).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_100_400um_Single1/Xia_Linearity_S1_100_400um_Single1.sp_xia_filtered.mat';
-SingleDatasets(1).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_100_400um_Single1';
+SingleDatasets(1).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_100_400um_Single1/Xia_Linearity_S1_100_400um_Single1.sp_xia_filtered.mat';
+SingleDatasets(1).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_100_400um_Single1';
 
-SingleDatasets(2).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_filtered.mat';
-SingleDatasets(2).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX037/Xia_Linearity_S1_500_700um_Single1';
+SingleDatasets(2).spike_file     = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_filtered.mat';
+SingleDatasets(2).dataset_folder = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_Single1';
 
 % SingleDatasets(3).spike_file     = '.../Xia_Linearity_..._Single2/..._Single2.sp_xia_filtered.mat';
 % SingleDatasets(3).dataset_folder = '.../Xia_Linearity_..._Single2';
 
 Target_Channel = 1;              % the stimulation channel to clean (anchor electrode)
-Channel_Range  = 1:64;           % channels counted (same idea as in SpikeTRatio)
+Channel_Range  = 1:16;           % channels counted (same idea as in SpikeTRatio)
 Electrode_Type = 3;              % 0 rigid | 1 flexible | 2 four-shank | 3 64chn+32chn hybrid
 FS_fallback    = 30000;
 

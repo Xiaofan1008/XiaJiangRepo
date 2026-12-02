@@ -41,19 +41,19 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/'));
 
 %% ================= USER SETTINGS =================
 % -------- Single-pulse (source) dataset --------
-single_wf_file = '/Volumes/MACData/Data/Data_Xia/DX038/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_waveforms_filtered.mat';
-single_folder  = '/Volumes/MACData/Data/Data_Xia/DX038/Xia_Linearity_S1_500_700um_Single1';
+single_wf_file = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_Single1/Xia_Linearity_S1_500_700um_Single1.sp_xia_waveforms_filtered.mat';
+single_folder  = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_Single1';
 
 % -------- Sequential (target) dataset --------
-seq_wf_file = '/Volumes/MACData/Data/Data_Xia/DX038/Xia_Linearity_S1_500_700um_SimSeq1/Xia_Linearity_S1_500_700um_SimSeq1.sp_xia_waveforms_filtered.mat';
-seq_folder  = '/Volumes/MACData/Data/Data_Xia/DX038/Xia_Linearity_S1_500_700um_SimSeq1';
+seq_wf_file = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_SimSeq1/Xia_Linearity_S1_500_700um_SimSeq1.sp_xia_waveforms_filtered.mat';
+seq_folder  = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_SimSeq1';
 
 % -------- First-spike-time file (from FirstSpikeTime_Sequential_v2.m) --------
-fst_file = '/Volumes/MACData/Data/Data_Xia/DX038/Xia_Linearity_S1_500_700um_SimSeq1/Xia_Linearity_S1_500_700um_SimSeq1.sp_xia_FirstSpikeTimes.mat';
+fst_file = '/Volumes/MACData/Data/Data_Xia/DX042/Xia_Linearity_S1_500_700um_SimSeq1/Xia_Linearity_S1_500_700um_SimSeq1.sp_xia_FirstSpikeTimes.mat';
 
 pulse_offset_ms = 0;     % extra shift applied when injecting into the
                          % sequential timeline (0 = none)
-artifact_blank_fallback_ms = 2.5;
+artifact_blank_fallback_ms = 4;
                          % NAMED fallback: when no real spike was
                          % detected after the 2nd pulse for a given
                          % channel/trial, the blank window is assumed to

@@ -21,8 +21,8 @@
 % FILES
 %   Spike file (auto): Seq -> *.sp_xia_stitched.mat
 %                      Single / Sim -> *.sp_xia_filtered.mat
-%   Bad trials (BadTrial_Mode = 'auto'): <folder name>_<amp>uA_BadTrials_Response.mat,
-%   otherwise <folder name>_BadTrials_Response.mat (AllBadAbsoluteTrialIDs).
+%   Bad trials (BadTrial_Mode = 'auto'): <folder name>_BadTrials_<BadTrial_Tag>.mat
+%   (AllBadAbsoluteTrialIDs), e.g. Xia_Exp1_Seq1_BadTrials_Amps.mat
 % ========================================================================
 
 clearvars -except LAC_cache; clc;
@@ -30,9 +30,9 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX010/Xia_Exp1_Single1';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX010/Xia_Exp1_Sim1';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX010/Xia_Exp1_Seq1';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim2';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq2_5ms';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 Channel_Range  = 1:32;        % channels plotted (map positions)
@@ -58,6 +58,7 @@ Amps_To_Show  = [];           % [] = all, e.g. [1 5]
 baseline_win_ms = [-50 -5];
 analysis_win_ms = [0 20];
 BadTrial_Mode   = 'none';     % 'none' | 'auto'
+BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 
 % ---- figures ----
 Plot_AmpCompare   = true;
@@ -203,7 +204,7 @@ end
 
 for u = find(ampSel)
     d = D{U(u).src};
-    good = setdiff(U(u).trials, getBad_(d, U(u).amp, BadTrial_Mode));
+    good = setdiff(U(u).trials, getBad_(d, BadTrial_Mode, BadTrial_Tag));
     U(u).good = good(:)';
     U(u).net = nan(1, nChUse);
     if isempty(U(u).good), continue; end
@@ -570,11 +571,10 @@ switch cc.type
 end
 end
 
-function bad = getBad_(D, amp, mode)
+function bad = getBad_(D, mode, tag)
 bad = [];
 if strcmp(mode, 'none'), return; end
-cands = {sprintf('%s_%suA_BadTrials_Response.mat', D.base_name, num2str(amp)), ...
-         sprintf('%s_BadTrials_Response.mat', D.base_name)};
+cands = {sprintf('%s_BadTrials_%s.mat', D.base_name, tag)};
 f = '';
 for k = 1:numel(cands)
     if isfile(fullfile(D.folder, cands{k})), f = fullfile(D.folder, cands{k}); break; end

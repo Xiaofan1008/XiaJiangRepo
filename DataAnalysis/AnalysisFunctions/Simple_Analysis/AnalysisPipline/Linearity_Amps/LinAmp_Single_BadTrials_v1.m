@@ -19,7 +19,7 @@
 %   - a condition you do not list is left UNTOUCHED
 %
 % OUTPUT
-%   <folder name>_BadTrials_Response.mat in the Single folder:
+%   <folder name>_BadTrials_<BadTrial_Tag>.mat in the Single folder (e.g. _BadTrials_Amps):
 %   BadConfirmed (one entry per condition), AllBadAbsoluteTrialIDs, SourceExpFile.
 %   Then a summary (bad/total per stim channel x amplitude) and a REVIEW
 %   CHECKLIST of conditions with no saved entry yet.
@@ -30,20 +30,22 @@ clear; clc;
 
 %% ============================ USER SETTINGS ===========================
 
-single_folder = '/Volumes/MACData/Data/Data_Xia/DX010/Xia_Exp1_Single1';
+single_folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
 single_bad = {
   % StimCh  Amp(uA)  trials
-     27,      1,       [10 13 15 17];
-     27,      2,       [11 13 17 24];
-     27,      3,       [5 9 10 17 20 21 22 25 28];
-     27,      4,       [14 16 20 21];
-     27,      5,       [14 16 17 30];
-     31,      1,       [7 15 21 22 23];
-     31,      3,       [2 18 27 28];
-     31,      4,       [3 15 19 26 29];
-     31,      5,       [13 21 29 30];
+     27,      1,       [4 10 11 14];
+     27,      2,       [29];
+     27,      3,       [2 5 9 18 24 27 28 29];
+     27,      4,       [10 30];
+     27,      5,       [16 17 27];
+     31,      1,       [11 23 27 28];
+     31,      2,       [2 3 15 18 22 26];
+     31,      3,       [1 7 8 9 16 22 26 27];
+     31,      4,       [23 24];
+     31,      5,       [14 25 27 30];
 };
 
+BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Checklist_Amps = [1 2 3 4 5];   % amplitudes the REVIEW CHECKLIST looks at ([] = all in the folder)
 Do_Save        = true;
 Create_Backup_If_Output_Exists = false;
@@ -56,7 +58,7 @@ assert(iscell(single_bad) && (isempty(single_bad) || size(single_bad, 2) == 3), 
     'single_bad must have 3 columns: StimCh, Amp(uA), [trials].');
 [X, base_name, exp_file] = decodeExp_(single_folder);
 assert(X.sim_stim == 1, 'Not a single-pulse folder (simultaneous_stim = %d): %s', X.sim_stim, single_folder);
-output_path = fullfile(single_folder, sprintf('%s_BadTrials_Response.mat', base_name));
+output_path = fullfile(single_folder, sprintf('%s_BadTrials_%s.mat', base_name, BadTrial_Tag));
 
 fprintf('\n============================================================\n');
 fprintf('LINEARITY vs AMPLITUDE - SINGLE BAD-TRIAL ENTRY (v1)%s\n', ternary_(Do_Save, '', '  -  DRY RUN, nothing is saved'));
@@ -141,7 +143,7 @@ AllBadAbsoluteTrialIDs = sort(unique(AllBadAbsoluteTrialIDs(:)'));
 
 if Do_Save && ~isempty(single_bad)
     if isfile(output_path) && Create_Backup_If_Output_Exists
-        bk = fullfile(single_folder, sprintf('%s_BadTrials_Response_BACKUP_%s.mat', base_name, char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'))));
+        bk = fullfile(single_folder, sprintf('%s_BadTrials_%s_BACKUP_%s.mat', base_name, BadTrial_Tag, char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'))));
         copyfile(output_path, bk);
         fprintf('Backup: %s\n', bk);
     end

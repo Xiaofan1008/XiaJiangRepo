@@ -15,7 +15,7 @@
 %   LOW, HIGH, RESP-MAD (two-sided k*MAD), MAXCH, BASE-ABS, BASE-MAD
 %
 % EXISTING BAD TRIALS
-%   <folder name>_BadTrials_Response.mat (if it exists): those trials are grey
+%   <folder name>_BadTrials_<BadTrial_Tag>.mat (if it exists): those trials are grey
 %   crosses, left out of the statistics, and kept in the paste lists.
 %
 % OUTPUT
@@ -45,20 +45,21 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX010/Xia_Exp1_Single1';
+Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
 % ---- the channel range per amplitude (same table as the range check) ----
 Channel_Range_By_Amp = {
   %  Amp(uA)   channels
-     1,        19:32;
-     2,        19:32;
-     3,        19:32;
-     4,        19:32;
-     5,        19:32;
+     1,        [18:32];
+     2,        [18:32];
+     3,        [18:32];
+     4,        [18:32];
+     5,        [18:32];
 };
 
+BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Amps_To_Check     = [1 2 3 4 5];   % [] = every amplitude in the folder
 Channels_To_Check = [];            % stim channels, [] = all
 Pair_Channels     = [];            % [A B] for the prediction; [] = auto (if the folder has exactly 2 stim channels)
@@ -110,7 +111,7 @@ scale_factor = diff(analysis_win_ms) / diff(baseline_win_ms);
 
 D = loadSingle_(Single_Folder, Electrode_Type, FS_fallback);
 assert(D.sim_stim == 1, 'This is not a single-pulse folder (simultaneous_stim = %d): %s', D.sim_stim, Single_Folder);
-badFile = fullfile(D.folder, sprintf('%s_BadTrials_Response.mat', D.base_name));
+badFile = fullfile(D.folder, sprintf('%s_BadTrials_%s.mat', D.base_name, BadTrial_Tag));
 savedBad = [];
 if isfile(badFile)
     L = load(badFile);

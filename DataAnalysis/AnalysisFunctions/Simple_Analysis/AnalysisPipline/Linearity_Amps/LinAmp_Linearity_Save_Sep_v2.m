@@ -21,7 +21,7 @@
 %            for PTD 5, [0 20] for Sim (single trials of channel B)
 %   net = spikes in the window - baseline spikes scaled to the window length
 %
-% LINEARITY (over the channel range of that amplitude, Channel_Range_By_Amp)
+% LINEARITY (over Channel_Range, the same channels for every amplitude)
 %   ratio = sum of actual / sum of predicted (predicted = mean A + mean B)
 %   LI    = (actual - predicted) / (actual + predicted)
 %   95% CI by trial bootstrap (actual, A and B trials resampled), N_Boot.
@@ -48,7 +48,7 @@
 %
 % SAVED FILE (struct LinAmp)
 %   Meta    : animal, folders, spike files, exp files, Electrode_Type,
-%             map position -> depth (um from tip), range table, windows,
+%             map position -> depth (um from tip), channel range, windows,
 %             BadTrial_Tag + bad trial IDs used, bootstrap, date, script
 %   Single  : every single condition of the Single folder (stim ch x amp):
 %             abs trial IDs, is_bad, SpikeTimes{trial, channel} (ms from the
@@ -67,23 +67,16 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 %% ============================ USER SETTINGS ===========================
 
 Animal_ID     = 'DX011';
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim2';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq2_5ms';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single3';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim3';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq3';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 BadTrial_Tag   = 'Amps';      % bad-trial files <folder name>_BadTrials_<Tag>.mat
 
-% ---- the channel range per amplitude (same table as the checks) ----
-Channel_Range_By_Amp = {
-  %  Amp(uA)   channels
-     1,        [18:32];
-     2,        [18:32];
-     3,        [18:32];
-     4,        [18:32];
-     5,        [18:32];
-};
+% ---- responding channels: ONE range used for every amplitude (map positions) ----
+Channel_Range = [8:32];
 
 Amps_To_Use = [];             % [] = every amplitude in the Sim / Seq folders
 PTDs_To_Use = [];             % Seq PTDs (ms), [] = all
@@ -117,10 +110,8 @@ Amp_Tol_uA            = 1e-3;
 
 assert(numel(baseline_win_ms) == 2 && diff(baseline_win_ms) > 0, 'baseline_win_ms must be [start end].');
 assert(numel(analysis_win_ms) == 2 && diff(analysis_win_ms) > 0, 'analysis_win_ms must be [start end].');
-assert(iscell(Channel_Range_By_Amp) && size(Channel_Range_By_Amp, 2) == 2, 'Channel_Range_By_Amp must be a cell with 2 columns: Amp, channels.');
 assert(~isempty(Single_Folder), 'Single_Folder is needed for the prediction.');
 assert(~isempty(Sim_Folder) || ~isempty(Seq_Folder), 'Set Sim_Folder and/or Seq_Folder.');
-rangeAmps = cellfun(@double, Channel_Range_By_Amp(:, 1))';
 tol = 1e-4;
 Save_Window_ms = [min(-100, baseline_win_ms(1)), max(200, PSTH_Range_ms(2))];   % saved spike times per trial
 
@@ -169,10 +160,6 @@ for s = 1:numel(DP)
     end
 end
 assert(~isempty(P), 'No paired conditions left (check Amps_To_Use / PTDs_To_Use).');
-missingRange = unique([P(~arrayfun(@(p) any(abs(rangeAmps - p.amp) < Amp_Tol_uA), P)).amp]);
-if ~isempty(missingRange)
-    error('No row in Channel_Range_By_Amp for %s uA. Add them, or leave them out with Amps_To_Use.', mat2str(missingRange));
-end
 [~, o] = sortrows([double(strcmp({P.type}, 'seq'))', arrayfun(@(p) p.stim(1), P)', [P.ptd]', [P.amp]']);
 P = P(o);
 nC = numel(P);
@@ -210,8 +197,7 @@ ctrP = edgesP(1:end-1) + PSTH_Bin_ms/2;
 R = struct([]);
 for c = 1:nC
     d = DP{P(c).src};
-    k = find(abs(rangeAmps - P(c).amp) < Amp_Tol_uA, 1);
-    rg = unique(double(Channel_Range_By_Amp{k, 2}(:)'));  rg = rg(rg >= 1 & rg <= nMap);
+    rg = unique(double(Channel_Range(:)'));  rg = rg(rg >= 1 & rg <= nMap);
     A = P(c).stim(1);  B = P(c).stim(end);
     winB = [max(0, analysis_win_ms(1) - P(c).ptd), analysis_win_ms(2) - P(c).ptd];
     idsAct = P(c).trials(~ismember(P(c).trials, d.bad));
@@ -498,7 +484,7 @@ Meta.map_depth_um = nan(1, nMap);
 for c = 1:nMap
     try, [~, Meta.map_depth_um(c)] = ChnMap2Coord(c, Electrode_Type); catch, end
 end
-Meta.channel_range_by_amp = Channel_Range_By_Amp;
+Meta.channel_range = unique(double(Channel_Range(:)'));
 Meta.baseline_win_ms = baseline_win_ms;
 Meta.analysis_win_ms = analysis_win_ms;
 Meta.B_window_rule = '[max(0, start - PTD), end - PTD] after the B pulse';

@@ -4,7 +4,7 @@
 % Works for both layouts (the Single folder is always on its own).
 % NOTHING IS SAVED - enter the final lists with LinAmp_Single_BadTrials_v1.m
 %
-% PER-TRIAL VALUES (over the channel range of that amplitude, Channel_Range_By_Amp)
+% PER-TRIAL VALUES (over Channel_Range, the same channels for every amplitude)
 %   RESPONSE : mean baseline-corrected count per channel (analysis_win_ms,
 %              baseline_win_ms scaled to the window length)
 %   MAX CHN  : largest single-channel baseline-corrected count
@@ -45,22 +45,15 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
+Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single4';
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
-% ---- the channel range per amplitude (same table as the range check) ----
-Channel_Range_By_Amp = {
-  %  Amp(uA)   channels
-     1,        [18:32];
-     2,        [18:32];
-     3,        [18:32];
-     4,        [18:32];
-     5,        [18:32];
-};
+% ---- responding channels: ONE range used for every amplitude (map positions) ----
+Channel_Range = [9:32];
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
-Amps_To_Check     = [1 2 3 4 5];   % [] = every amplitude in the folder
+Amps_To_Check     = [];   % [] = every amplitude in the folder
 Channels_To_Check = [];            % stim channels, [] = all
 Pair_Channels     = [];            % [A B] for the prediction; [] = auto (if the folder has exactly 2 stim channels)
 
@@ -84,7 +77,7 @@ Print_All_Rows = false;       % true = also print conditions with no bad trials 
 % ---- figures ----
 Figure_Layout       = 'measure'; % 'measure' | 'amp' | 'all'
 Panel_Cols          = 'auto';    % 'auto' (about square grid) or a number, e.g. 2
-Max_Panels_Per_Figure = 6;       % more panels -> continued in the next figure
+Max_Panels_Per_Figure = 9;       % more panels -> continued in the next figure
 YLim_Mode           = 'data';    % 'data' (trials + median/MAD lines) | 'all' (also the fixed thresholds)
 Trial_Measure       = [1 2 3];   % 1 RESPONSE | 2 MAX CHN | 3 BASELINE
 Plot_Prediction     = true;
@@ -99,12 +92,10 @@ Amp_Tol_uA          = 1e-3;
 
 assert(numel(baseline_win_ms) == 2 && diff(baseline_win_ms) > 0, 'baseline_win_ms must be [start end].');
 assert(numel(analysis_win_ms) == 2 && diff(analysis_win_ms) > 0, 'analysis_win_ms must be [start end].');
-assert(iscell(Channel_Range_By_Amp) && size(Channel_Range_By_Amp, 2) == 2, 'Channel_Range_By_Amp must be a cell with 2 columns: Amp, channels.');
 Trial_Measure = unique(Trial_Measure(:)');
 assert(~isempty(Trial_Measure) && all(ismember(Trial_Measure, 1:3)), 'Trial_Measure may only contain 1, 2, 3.');
 assert(any(strcmpi(Figure_Layout, {'measure','amp','all'})), 'Figure_Layout must be ''measure'', ''amp'' or ''all''.');
 assert(any(strcmpi(YLim_Mode, {'data','all'})), 'YLim_Mode must be ''data'' or ''all''.');
-rangeAmps = cellfun(@double, Channel_Range_By_Amp(:, 1))';
 scale_factor = diff(analysis_win_ms) / diff(baseline_win_ms);
 
 %% =============================== LOAD =================================
@@ -122,7 +113,6 @@ end
 
 T_stim = []; T_amp = []; T_rel = []; T_abs = []; T_metric = []; T_maxch = []; T_base = []; T_exist = false(0, 1);
 T_nch = [];
-missingRange = [];
 for si = 1:size(D.uniqueComb, 1)
     sc = D.uniqueComb(si, D.uniqueComb(si, :) > 0);
     if numel(sc) ~= 1, continue; end
@@ -133,9 +123,7 @@ for si = 1:size(D.uniqueComb, 1)
         if ~isempty(Amps_To_Check) && ~any(abs(Amps_To_Check - a) < Amp_Tol_uA), continue; end
         ids = find(D.combClass == si & D.ampIdx == ai);
         if isempty(ids), continue; end
-        k = find(abs(rangeAmps - a) < Amp_Tol_uA, 1);
-        if isempty(k), missingRange(end+1) = a; continue; end %#ok<SAGROW>
-        chans = unique(double(Channel_Range_By_Amp{k, 2}(:)'));
+        chans = unique(double(Channel_Range(:)'));
         chans = chans(chans >= 1 & chans <= numel(D.map));
         nT = numel(ids);  t0 = D.trig_ms(ids);  t0 = t0(:);
         corr_counts = zeros(nT, numel(chans));  base_counts = zeros(nT, numel(chans));
@@ -157,9 +145,6 @@ for si = 1:size(D.uniqueComb, 1)
         T_exist  = [T_exist;  ismember(ids(:), savedBad)];         %#ok<AGROW>
         T_nch    = [T_nch;    repmat(numel(chans), nT, 1)];        %#ok<AGROW>
     end
-end
-if ~isempty(missingRange)
-    error('No row in Channel_Range_By_Amp for %s uA. Add them, or leave them out of Amps_To_Check.', mat2str(unique(missingRange)));
 end
 assert(~isempty(T_stim), 'No single-pulse trials left. Amplitudes in this folder: %s uA', mat2str(D.Amps(:)'));
 T_amp = round(T_amp * 1000) / 1000;

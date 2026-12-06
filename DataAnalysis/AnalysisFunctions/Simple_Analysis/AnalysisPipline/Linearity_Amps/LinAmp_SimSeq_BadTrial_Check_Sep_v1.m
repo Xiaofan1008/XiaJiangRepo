@@ -11,7 +11,7 @@
 %   Seq : stim ORDER x amplitude x PTD - a Seq folder with both orders
 %         (A->B and B->A) gives two separate conditions.
 %
-% PER-TRIAL VALUES (over the channel range of that amplitude)
+% PER-TRIAL VALUES (over Channel_Range, the same channels for every amplitude)
 %   RESPONSE : mean baseline-corrected count per channel in analysis_win_ms
 %              (from the FIRST pulse), baseline_win_ms scaled to the window
 %   MAX CHN  : largest single-channel baseline-corrected count
@@ -48,22 +48,15 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim2';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq2_5ms';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single3';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim3';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq3';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
-% ---- the channel range per amplitude (same table as the range check) ----
-Channel_Range_By_Amp = {
-  %  Amp(uA)   channels
-     1,        [18:32];
-     2,        [18:32];
-     3,        [18:32];
-     4,        [18:32];
-     5,        [18:32];
-};
+% ---- responding channels: ONE range used for every amplitude (map positions) ----
+Channel_Range = [8:32];
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Amps_To_Check = [];           % [] = every amplitude in the Sim / Seq folders
@@ -95,9 +88,9 @@ Print_All_Rows = false;       % true = also print conditions with no bad trials 
 
 % ---- figures ----
 Figure_Layout         = 'measure'; % 'measure' (per condition group x measure, panels = amps) | 'amp' (per group x amp, panels = measures)
-Trial_Measure         = [1 2 3];   % 1 RESPONSE | 2 MAX CHN | 3 BASELINE
+Trial_Measure         = [1 3];   % 1 RESPONSE | 2 MAX CHN | 3 BASELINE
 Panel_Cols            = 'auto';
-Max_Panels_Per_Figure = 6;
+Max_Panels_Per_Figure = 9;
 YLim_Mode             = 'data';    % 'data' | 'all'
 Label_All_Trials      = true;
 Marker_Size_Kept      = 6;
@@ -110,14 +103,12 @@ Amp_Tol_uA            = 1e-3;
 
 assert(numel(baseline_win_ms) == 2 && diff(baseline_win_ms) > 0, 'baseline_win_ms must be [start end].');
 assert(numel(analysis_win_ms) == 2 && diff(analysis_win_ms) > 0, 'analysis_win_ms must be [start end].');
-assert(iscell(Channel_Range_By_Amp) && size(Channel_Range_By_Amp, 2) == 2, 'Channel_Range_By_Amp must be a cell with 2 columns: Amp, channels.');
 assert(any(strcmpi(Figure_Layout, {'measure','amp'})), 'Figure_Layout must be ''measure'' or ''amp''.');
 assert(any(strcmpi(YLim_Mode, {'data','all'})), 'YLim_Mode must be ''data'' or ''all''.');
 Trial_Measure = unique(Trial_Measure(:)');
 assert(~isempty(Trial_Measure) && all(ismember(Trial_Measure, 1:3)), 'Trial_Measure may only contain 1, 2, 3.');
 assert(~isempty(Single_Folder), 'Single_Folder is needed for the prediction.');
 assert(~isempty(Sim_Folder) || ~isempty(Seq_Folder), 'Set Sim_Folder and/or Seq_Folder.');
-rangeAmps = cellfun(@double, Channel_Range_By_Amp(:, 1))';
 tol = 1e-4;
 
 %% =============================== LOAD =================================
@@ -162,10 +153,6 @@ for s = 1:numel(DP)
     end
 end
 assert(~isempty(P), 'No paired conditions left (check Amps_To_Check / PTDs_To_Check).');
-missingRange = unique([P(~arrayfun(@(p) any(abs(rangeAmps - p.amp) < Amp_Tol_uA), P)).amp]);
-if ~isempty(missingRange)
-    error('No row in Channel_Range_By_Amp for %s uA. Add them, or leave them out with Amps_To_Check.', mat2str(missingRange));
-end
 typeRank = double(strcmp({P.type}, 'seq'));
 [~, o] = sortrows([typeRank(:), arrayfun(@(p) p.stim(1), P)', [P.ptd]', [P.amp]']);
 P = P(o);
@@ -176,7 +163,7 @@ nC = numel(P);
 T_c = []; T_rel = []; T_abs = []; T_metric = []; T_maxch = []; T_base = []; T_exist = false(0, 1);
 for c = 1:nC
     d = DP{P(c).src};
-    chans = rangeFor_(Channel_Range_By_Amp, rangeAmps, P(c).amp, Amp_Tol_uA, numel(d.map));
+    chans = rangeFor_(Channel_Range, numel(d.map));
     ids = P(c).trials(:);
     [m1, m2, m3] = trialVals_(d, ids, chans, baseline_win_ms, analysis_win_ms);
     n = numel(ids);
@@ -193,7 +180,7 @@ nTot = numel(T_c);
 %% ======================== PREDICTION (clean singles) ==================
 
 for c = 1:nC
-    chans = rangeFor_(Channel_Range_By_Amp, rangeAmps, P(c).amp, Amp_Tol_uA, numel(DS.map));
+    chans = rangeFor_(Channel_Range, numel(DS.map));
     A = P(c).stim(1);  B = P(c).stim(end);
     idsA = singleIds_(DS, A, P(c).amp, Amp_Tol_uA);
     idsB = singleIds_(DS, B, P(c).amp, Amp_Tol_uA);
@@ -545,9 +532,8 @@ ids = find(DS.combClass == si & DS.ampIdx == ai);
 ids = ids(~ismember(ids, DS.bad));
 end
 
-function chans = rangeFor_(T, amps, amp, atol, nMap)
-k = find(abs(amps - amp) < atol, 1);
-chans = unique(double(T{k, 2}(:)'));
+function chans = rangeFor_(rg, nMap)
+chans = unique(double(rg(:)'));
 chans = chans(chans >= 1 & chans <= nMap);
 end
 

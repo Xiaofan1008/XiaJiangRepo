@@ -30,23 +30,25 @@ clear; clc;
 
 %% ============================ USER SETTINGS ===========================
 
-single_folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
+single_folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single3';
 single_bad = {
   % StimCh  Amp(uA)  trials
-     27,      1,       [4 10 11 14];
-     27,      2,       [29];
-     27,      3,       [2 5 9 18 24 27 28 29];
-     27,      4,       [10 30];
-     27,      5,       [16 17 27];
-     31,      1,       [11 23 27 28];
-     31,      2,       [2 3 15 18 22 26];
-     31,      3,       [1 7 8 9 16 22 26 27];
-     31,      4,       [23 24];
-     31,      5,       [14 25 27 30];
+     20,      2,       [1 9 12 27];
+     20,      3,       [29 30];
+     20,      4,       [26];
+     20,      5,       [14 18 27];
+     20,      6,       [30];
+     20,      10,      [6];
+     24,      1,       [18];
+     24,      2,       [];
+     24,      5,       [6];
+     24,      6,       [26];
+     24,      8,       [13];
+     24,      10,      [15];
 };
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
-Checklist_Amps = [1 2 3 4 5];   % amplitudes the REVIEW CHECKLIST looks at ([] = all in the folder)
+Checklist_Amps = [];   % amplitudes the REVIEW CHECKLIST looks at ([] = all in the folder)
 Do_Save        = true;
 Create_Backup_If_Output_Exists = false;
 Condition_Tolerance = 1e-3;

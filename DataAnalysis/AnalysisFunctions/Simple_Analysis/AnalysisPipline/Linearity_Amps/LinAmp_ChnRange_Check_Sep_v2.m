@@ -10,7 +10,7 @@
 %      the top, net count of each curve in the tile title.
 %   2. Overview figures (Plot_Overview): one per amplitude, rows = conditions,
 %      columns = channels, colour + number = net count.
-%   Channels inside Channel_Range_By_Amp for that amplitude get a GREEN
+%   Channels inside Channel_Range (one range for all amplitudes) get a GREEN
 %   FRAME (compare) / green box (overview).
 %
 % NET COUNT
@@ -30,26 +30,16 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single2';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim2';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq2_5ms';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single4';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim4';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq4_5ms_new';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
-Channel_Range  = 1:32;        % channels plotted (map positions)
+Channels_To_Plot = 1:32;      % channels plotted (map positions)
 FS_fallback    = 30000;
 
-% ---- the range you are trying out, per amplitude (green frame / box) ----
-Channel_Range_By_Amp = {
-  %  Amp(uA)   channels
-     % 1,        1:32;
-     % 2,        1:32;
-     % 3,        1:32;
-     % 4,        1:32;
-     % 5,        1:32;
-     % 6,        1:32;
-     % 8,        1:32;
-     % 10,       1:32;
-};
+% ---- responding channels: ONE range used for every amplitude (map positions) ----
+Channel_Range = [];
 
 % ---- amplitudes to show ----
 Amps_To_Show  = [];           % [] = all, e.g. [1 5]
@@ -86,12 +76,9 @@ assert(any(strcmpi(Channel_Order, {'depth','number','shank'})), 'Channel_Order m
 assert(any(strcmpi(Figure_Window_Style, {'docked','normal'})), 'Figure_Window_Style must be ''docked'' or ''normal''.');
 assert(numel(baseline_win_ms) == 2 && diff(baseline_win_ms) > 0, 'baseline_win_ms must be [start end].');
 assert(numel(analysis_win_ms) == 2 && diff(analysis_win_ms) > 0, 'analysis_win_ms must be [start end].');
-assert(iscell(Channel_Range_By_Amp) && (isempty(Channel_Range_By_Amp) || size(Channel_Range_By_Amp, 2) == 2), ...
-    'Channel_Range_By_Amp must be a cell with 2 columns: Amp, channels.');
 tol = Condition_Tolerance;
-rangeAmps = [];
-if ~isempty(Channel_Range_By_Amp), rangeAmps = cellfun(@double, Channel_Range_By_Amp(:, 1))'; end
-rangeOf = @(amp) rangeLookup_(Channel_Range_By_Amp, rangeAmps, amp, tol);
+rangeAll = unique(double(Channel_Range(:)'));
+rangeOf = @(amp) rangeAll;
 
 Src = struct('name', {'Single', 'Sim', 'Seq'}, 'folder', {Single_Folder, Sim_Folder, Seq_Folder});
 Src = Src(~cellfun(@isempty, {Src.folder}));
@@ -118,9 +105,9 @@ if numel(unique(nChAll)) > 1
     warning('LAC:nch', 'The folders have different channel counts (%s).', mat2str(nChAll));
 end
 
-chUse = unique(double(Channel_Range(:)'));
+chUse = unique(double(Channels_To_Plot(:)'));
 chUse = chUse(chUse >= 1 & chUse <= numel(D{1}.map));
-assert(~isempty(chUse), 'No valid channel in Channel_Range.');
+assert(~isempty(chUse), 'No valid channel in Channels_To_Plot.');
 nChUse = numel(chUse);
 chOrd = orderCh_(chUse, Electrode_Type, Channel_Order);
 
@@ -163,7 +150,7 @@ end
 fprintf('Net count : spikes/trial in [%g,%g) ms minus baseline [%g,%g) ms scaled | bad trials: %s\n', ...
     analysis_win_ms, baseline_win_ms, BadTrial_Mode);
 fprintf('Ranges    :');
-for k = 1:numel(rangeAmps), fprintf('  %g uA -> %s', rangeAmps(k), fmtList_(double(Channel_Range_By_Amp{k, 2}))); end
+fprintf('  %s (all amplitudes)', fmtList_(rangeAll));
 fprintf('\n');
 
 ampsAll = unique([U.amp]);
@@ -403,16 +390,6 @@ for kk = 1:numel(chPg)
     if inR
         annotation(fig, 'rectangle', [pos(1)-0.003, pos(2)-0.004, pos(3)+0.006, th+0.002], 'Color', [0 0.65 0.15], 'LineWidth', 1.8);
     end
-end
-end
-
-function rg = rangeLookup_(T, amps, amp, tol)
-rg = [];
-k = find(abs(amps - amp) < tol, 1);
-if isempty(k)
-    warning('LAC:norange', 'No range for %g uA in Channel_Range_By_Amp - no channel framed.', amp);
-else
-    rg = unique(double(T{k, 2}(:)'));
 end
 end
 

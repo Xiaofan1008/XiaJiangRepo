@@ -1,4 +1,4 @@
-%% ========================================================================
+8%% ========================================================================
 % LinAmp_Single_BadTrial_Check_v2.m
 % RAT linearity vs AMPLITUDE | STEP 2a: CHECK THE SINGLE-ELECTRODE TRIALS | v2
 % Works for both layouts (the Single folder is always on its own).
@@ -45,12 +45,12 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single4';
+Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [9:32];
+Channel_Range = [9:23,26:32];
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Amps_To_Check     = [];   % [] = every amplitude in the folder

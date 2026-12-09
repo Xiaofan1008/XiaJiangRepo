@@ -30,9 +30,9 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single4';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim4';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq4_5ms_new';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq1_5ms';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim1';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single1';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 Channels_To_Plot = 1:32;      % channels plotted (map positions)

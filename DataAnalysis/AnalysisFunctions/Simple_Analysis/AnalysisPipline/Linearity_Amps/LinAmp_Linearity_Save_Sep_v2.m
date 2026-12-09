@@ -58,7 +58,8 @@
 %             Net / Raw / Base counts (actual, A, B shifted), per-channel
 %             means, range sums, ratio + 95% CI, LI + CI, PE + noise, PSTHs
 %   Table   : one row per condition (animal, type, pair, amp, PTD, n, actual,
-%             predicted, ratio, CI, LI, pattern error + noise level) for pooling
+%             predicted, ratio, CI, LI, pattern error + noise level, Include +
+%             ExcludeReason) for pooling: use rows with Include == true
 % ========================================================================
 
 clear; clc;
@@ -67,19 +68,30 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 %% ============================ USER SETTINGS ===========================
 
 Animal_ID     = 'DX011';
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single3';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim3';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq3';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim9';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq9';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 BadTrial_Tag   = 'Amps';      % bad-trial files <folder name>_BadTrials_<Tag>.mat
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [8:32];
+Channel_Range = [9:23,26:32];
 
 Amps_To_Use = [];             % [] = every amplitude in the Sim / Seq folders
 PTDs_To_Use = [];             % Seq PTDs (ms), [] = all
+
+% ---- conditions to leave out of the result (still computed and saved, Include = false) ----
+Min_Good_Trials    = 0;       % leave out a condition if Sim/Seq, single A or single B has fewer good trials; 0 = off
+Exclude_Conditions = {
+  % type   [A B]     Amp(uA)  PTD(ms)
+  % 'sim' [12,16], 4,0;
+  % 'sim' [12,16], 5,0;
+  % 'sim' [12,16], 6,0;
+  % 'sim' [12,16], 8,0;
+  % 'sim' [12,16], 10,0;
+};
 
 baseline_win_ms = [-50 -5];
 analysis_win_ms = [0 20];
@@ -102,7 +114,7 @@ Plot_Scatter          = true;
 Plot_Ratio            = true;
 Plot_PSTH             = true;
 Plot_Pattern_Profiles = true;   % actual vs predicted per channel along the shank, one panel per amplitude   % per-channel LI vs channel (depth order), one panel per condition group
-Max_Panels_Per_Figure = 6;
+Max_Panels_Per_Figure = 9;
 Figure_Window_Style   = 'docked';
 Amp_Tol_uA            = 1e-3;
 
@@ -111,6 +123,8 @@ Amp_Tol_uA            = 1e-3;
 assert(numel(baseline_win_ms) == 2 && diff(baseline_win_ms) > 0, 'baseline_win_ms must be [start end].');
 assert(numel(analysis_win_ms) == 2 && diff(analysis_win_ms) > 0, 'analysis_win_ms must be [start end].');
 assert(~isempty(Single_Folder), 'Single_Folder is needed for the prediction.');
+assert(iscell(Exclude_Conditions) && (isempty(Exclude_Conditions) || size(Exclude_Conditions, 2) == 4), ...
+    'Exclude_Conditions must have 4 columns: type (''sim''/''seq''), [A B], Amp(uA), PTD(ms).');
 assert(~isempty(Sim_Folder) || ~isempty(Seq_Folder), 'Set Sim_Folder and/or Seq_Folder.');
 tol = 1e-4;
 Save_Window_ms = [min(-100, baseline_win_ms(1)), max(200, PSTH_Range_ms(2))];   % saved spike times per trial
@@ -270,6 +284,32 @@ for c = 1:nC
     if isempty(R), R = r; else, R(c) = r; end %#ok<SAGROW>
 end
 
+%% ======================== CONDITIONS LEFT OUT =========================
+% Min_Good_Trials (automatic) and Exclude_Conditions (manual). Left-out
+% conditions stay in the results / saved file with include = false.
+
+nMatch = zeros(1, size(Exclude_Conditions, 1));
+for c = 1:nC
+    R(c).include = true;  R(c).exclude_reason = '';
+    if Min_Good_Trials > 0 && min([R(c).nAct R(c).nA R(c).nB]) < Min_Good_Trials
+        R(c).include = false;
+        R(c).exclude_reason = sprintf('few trials (%d/%d/%d < %d)', R(c).nAct, R(c).nA, R(c).nB, Min_Good_Trials);
+    end
+    for k = 1:size(Exclude_Conditions, 1)
+        ty = lower(Exclude_Conditions{k, 1});  st = double(Exclude_Conditions{k, 2}(:)');
+        if ~strcmp(ty, P(c).type) || abs(Exclude_Conditions{k, 3} - P(c).amp) > Amp_Tol_uA || abs(Exclude_Conditions{k, 4} - P(c).ptd) > 1e-3, continue; end
+        if strcmp(ty, 'sim'), same = isequal(sort(st), sort(P(c).stim)); else, same = isequal(st, P(c).stim); end
+        if ~same, continue; end
+        nMatch(k) = nMatch(k) + 1;
+        R(c).include = false;
+        R(c).exclude_reason = strtrim([R(c).exclude_reason ' manual']);
+    end
+end
+for k = find(nMatch == 0)
+    warning('LAL:noexcl', 'Exclude_Conditions row %d (%s %s %g uA %g ms) matches no condition.', k, ...
+        Exclude_Conditions{k, 1}, mat2str(Exclude_Conditions{k, 2}), Exclude_Conditions{k, 3}, Exclude_Conditions{k, 4});
+end
+
 %% =============================== PRINT ================================
 
 fprintf('\n============================================================\n');
@@ -285,10 +325,14 @@ fprintf('\n%-24s %5s %4s %4s | %8s %8s %8s | %6s %-15s | %6s\n', 'condition', 'r
     'ratio', '95% CI', 'LI');
 for c = 1:nC
     r = R(c);
-    fprintf('%-24s %5d %4d %2d/%-2d| %8.3f %8.3f %8.3f | %6.2f %-15s | %6.2f\n', condLbl_(P(c)), numel(r.range), r.nAct, r.nA, r.nB, ...
-        r.act_sum, r.predA_sum, r.predB_sum, r.ratio, sprintf('[%.2f %.2f]', r.ratio_CI), r.LI);
+    fprintf('%-24s %5d %4d %2d/%-2d| %8.3f %8.3f %8.3f | %6.2f %-15s | %6.2f%s\n', condLbl_(P(c)), numel(r.range), r.nAct, r.nA, r.nB, ...
+        r.act_sum, r.predA_sum, r.predB_sum, r.ratio, sprintf('[%.2f %.2f]', r.ratio_CI), r.LI, ternary_(r.include, '', '   <- LEFT OUT'));
 end
 fprintf('(actual / pred = net spikes per trial summed over the range channels; ratio = actual / (pred A + pred B))\n');
+if any(~[R.include])
+    fprintf('\nLEFT OUT of the result (include = false; still computed%s):\n', ternary_(exist('Save_Folder', 'var') == 1, ' and saved', ''));
+    for c = find(~[R.include]), fprintf('  %-24s %s\n', condLbl_(P(c)), R(c).exclude_reason); end
+end
 fprintf('\nPATTERN ERROR  PE = sum|actual - pred| / sum pred over the range channels (0 = every channel predicted)\n');
 fprintf('%-24s | %6s %-15s | %8s | %9s\n', 'condition', 'PE', '95% CI', 'noise PE', 'PE excess');
 for c = 1:nC
@@ -316,7 +360,7 @@ if Plot_Scatter
     for gi = 1:nG
         ax = nexttile(tl);  hold(ax, 'on');
         cs = find(gOf == gi);  h = gobjects(0);  lb = {};  allv = 0;
-        for c = cs
+        for c = cs(arrayfun(@(k) R(k).include, cs))
             ia = find(abs(allAmps - P(c).amp) < Amp_Tol_uA, 1);
             x = R(c).pred_ch(R(c).range);  y = R(c).act_ch(R(c).range);
             h(end+1) = scatter(ax, x, y, 36, ampCol(ia, :), 'filled', 'MarkerEdgeColor', 'k', 'MarkerFaceAlpha', 0.8); %#ok<SAGROW>
@@ -331,7 +375,7 @@ if Plot_Scatter
         legend(ax, h, lb, 'Location', 'northwest', 'Box', 'off', 'FontSize', 7);
         grid(ax, 'on');  ax.GridAlpha = 0.12;
     end
-    title(tl, sprintf('%s | actual vs predicted per channel in the range | window %s ms | dashed = linear', Animal_ID, mat2str(analysis_win_ms)), ...
+    title(tl, sprintf('%s | actual vs predicted per channel in the range | window %s ms | dashed = linear | left-out conditions not shown', Animal_ID, mat2str(analysis_win_ms)), ...
         'Interpreter', 'none', 'FontSize', 9);
 end
 
@@ -343,18 +387,26 @@ if Plot_Ratio
     for gi = 1:nG
         cs = find(gOf == gi);  [~, o2] = sort([P(cs).amp]);  cs = cs(o2);
         col = grpCol(mod(gi-1, size(grpCol, 1)) + 1, :);
-        xa = [P(cs).amp];  rr = [R(cs).ratio];  ci = reshape([R(cs).ratio_CI], 2, []);
+        inc = [R(cs).include];  xo = [P(cs(~inc)).amp];  gx = [0.55 0.55 0.55];
+        xa = [P(cs(inc)).amp];  rr = [R(cs(inc)).ratio];  ci = reshape([R(cs(inc)).ratio_CI], 2, []);
+        if isempty(xa), xa = NaN; rr = NaN; ci = [NaN; NaN]; end
         h1(end+1) = errorbar(ax1, xa, rr, rr - ci(1, :), ci(2, :) - rr, '-o', 'Color', col, 'MarkerFaceColor', col, 'LineWidth', 1.8, 'CapSize', 5); %#ok<SAGROW>
         l1{end+1} = gName{gi}; %#ok<SAGROW>
-        aa = [R(cs).act_sum];  ac = reshape([R(cs).act_CI], 2, []);
-        pp = [R(cs).pred_sum]; pc = reshape([R(cs).pred_CI], 2, []);
+        aa = [R(cs(inc)).act_sum];  ac = reshape([R(cs(inc)).act_CI], 2, []);
+        pp = [R(cs(inc)).pred_sum]; pc = reshape([R(cs(inc)).pred_CI], 2, []);
+        pe = [R(cs(inc)).PE];  pci = reshape([R(cs(inc)).PE_CI], 2, []);  pn = [R(cs(inc)).PE_noise];
+        if isempty(aa), aa = NaN; ac = [NaN; NaN]; pp = NaN; pc = [NaN; NaN]; pe = NaN; pci = [NaN; NaN]; pn = NaN; end
         h2(end+1) = errorbar(ax2, xa, aa, aa - ac(1, :), ac(2, :) - aa, '-o', 'Color', col, 'MarkerFaceColor', col, 'LineWidth', 1.8, 'CapSize', 5); %#ok<SAGROW>
         h2(end+1) = errorbar(ax2, xa, pp, pp - pc(1, :), pc(2, :) - pp, ':s', 'Color', 0.55 * col, 'MarkerFaceColor', 0.55 * col, 'LineWidth', 1.6, 'CapSize', 5); %#ok<SAGROW>
         l2 = [l2, {[gName{gi} ' actual'], [gName{gi} ' predicted']}]; %#ok<AGROW>
-        pe = [R(cs).PE];  pci = reshape([R(cs).PE_CI], 2, []);
         h4(end+1) = errorbar(ax4, xa, pe, pe - pci(1, :), pci(2, :) - pe, '-o', 'Color', col, 'MarkerFaceColor', col, 'LineWidth', 1.8, 'CapSize', 5); %#ok<SAGROW>
-        h4(end+1) = plot(ax4, xa, [R(cs).PE_noise], '--', 'Color', 0.55 * col, 'LineWidth', 1.3); %#ok<SAGROW>
+        h4(end+1) = plot(ax4, xa, pn, '--', 'Color', 0.55 * col, 'LineWidth', 1.3); %#ok<SAGROW>
         l4 = [l4, {[gName{gi} ' pattern error'], [gName{gi} ' noise level']}]; %#ok<AGROW>
+        if ~isempty(xo)
+            plot(ax1, xo, [R(cs(~inc)).ratio], 'x', 'Color', gx, 'MarkerSize', 11, 'LineWidth', 2);
+            plot(ax2, xo, [R(cs(~inc)).act_sum], 'x', 'Color', gx, 'MarkerSize', 11, 'LineWidth', 2);
+            plot(ax4, xo, [R(cs(~inc)).PE], 'x', 'Color', gx, 'MarkerSize', 11, 'LineWidth', 2);
+        end
     end
     yline(ax4, 0, '-', 'Color', [0.3 0.3 0.3]);
     set(ax4, 'XTick', allAmps);  xlim(ax4, [min(allAmps) - 0.5, max(allAmps) + 0.5]);
@@ -365,7 +417,7 @@ if Plot_Ratio
     yline(ax1, 1, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
     set(ax1, 'XTick', allAmps);  xlim(ax1, [min(allAmps) - 0.5, max(allAmps) + 0.5]);
     xlabel(ax1, 'amplitude (uA)');  ylabel(ax1, 'linearity ratio (actual / predicted)');
-    title(ax1, 'Linearity ratio vs amplitude (95% bootstrap CI; 1 = linear)', 'FontSize', 9);
+    title(ax1, 'Linearity ratio vs amplitude (95% bootstrap CI; 1 = linear; grey x = left out)', 'FontSize', 9);
     legend(ax1, h1, l1, 'Location', 'best', 'Box', 'off', 'FontSize', 8, 'Interpreter', 'none');
     grid(ax1, 'on');  ax1.GridAlpha = 0.12;
     yline(ax2, 0, ':', 'Color', [0.5 0.5 0.5]);
@@ -405,7 +457,8 @@ if Plot_Pattern_Profiles
                 end
                 set(ax, 'XTick', xx, 'XTickLabel', arrayfun(@num2str, chOrd, 'UniformOutput', false), 'FontSize', 7);
                 xlim(ax, [0.5 numel(chOrd) + 0.5]);
-                title(ax, sprintf('%g uA | PE %.2f (noise %.2f) | ratio %.2f', r.amp, r.PE, r.PE_noise, r.ratio), 'FontSize', 9);
+                title(ax, sprintf('%s%g uA | PE %.2f (noise %.2f) | ratio %.2f', ternary_(r.include, '', 'LEFT OUT | '), r.amp, r.PE, r.PE_noise, r.ratio), 'FontSize', 9, ...
+                    'Color', ternary_(r.include, [0 0 0], [0.6 0.6 0.6]));
                 xlabel(ax, ternary_(Electrode_Type <= 1, 'channel (superficial -> deep)', 'channel'));
                 ylabel(ax, 'net spikes / trial per channel');
                 if c == cIdx(1)
@@ -445,7 +498,8 @@ if Plot_PSTH
                 ha = plot(ax, ctrP, r.psth_A - r.base_rate_A, ':', 'Color', [0 0.45 0.85], 'LineWidth', 1);
                 hb = plot(ax, ctrP, r.psth_B - r.base_rate_B, ':', 'Color', [0 0.6 0.3], 'LineWidth', 1);
                 xlim(ax, PSTH_Range_ms);  ylim(ax, yl);
-                title(ax, sprintf('%g uA | ratio %.2f [%.2f %.2f] | n %d / %d / %d', r.amp, r.ratio, r.ratio_CI, r.nAct, r.nA, r.nB), 'FontSize', 9);
+                title(ax, sprintf('%s%g uA | ratio %.2f [%.2f %.2f] | n %d / %d / %d', ternary_(r.include, '', 'LEFT OUT | '), r.amp, r.ratio, r.ratio_CI, r.nAct, r.nA, r.nB), 'FontSize', 9, ...
+                    'Color', ternary_(r.include, [0 0 0], [0.6 0.6 0.6]));
                 xlabel(ax, 'ms from the first pulse');  ylabel(ax, 'spikes/s per channel (baseline-subtracted)');
                 if c == cIdx(1)
                     legend(ax, [hA hP ha hb], {'actual', 'predicted A + B', sprintf('A = Ch%d', r.A), sprintf('B = Ch%d (shifted %g ms)', r.B, r.ptd)}, ...
@@ -485,6 +539,8 @@ for c = 1:nMap
     try, [~, Meta.map_depth_um(c)] = ChnMap2Coord(c, Electrode_Type); catch, end
 end
 Meta.channel_range = unique(double(Channel_Range(:)'));
+Meta.min_good_trials = Min_Good_Trials;
+Meta.exclude_conditions = Exclude_Conditions;
 Meta.baseline_win_ms = baseline_win_ms;
 Meta.analysis_win_ms = analysis_win_ms;
 Meta.B_window_rule = '[max(0, start - PTD), end - PTD] after the B pulse';
@@ -503,15 +559,15 @@ Table = table(repmat({Animal_ID}, nC, 1), {P.type}', arrayfun(@(p) p.stim(1), P)
     [P.amp]', [P.ptd]', [R.nAct]', [R.nA]', [R.nB]', arrayfun(@(r) numel(r.range), R)', ...
     [R.act_sum]', [R.predA_sum]', [R.predB_sum]', [R.pred_sum]', [R.ratio]', ...
     reshape([R.ratio_CI], 2, [])', [R.LI]', reshape([R.LI_CI], 2, [])', ...
-    [R.PE]', reshape([R.PE_CI], 2, [])', [R.PE_noise]', [R.PE_excess]', ...
+    [R.PE]', reshape([R.PE_CI], 2, [])', [R.PE_noise]', [R.PE_excess]', [R.include]', {R.exclude_reason}', ...
     'VariableNames', {'Animal', 'Type', 'ChA', 'ChB', 'Amp_uA', 'PTD_ms', 'nAct', 'nA', 'nB', 'nRangeCh', ...
-    'Actual', 'PredA', 'PredB', 'Pred', 'Ratio', 'Ratio_CI', 'LI', 'LI_CI', 'PE', 'PE_CI', 'PE_noise', 'PE_excess'});
+    'Actual', 'PredA', 'PredB', 'Pred', 'Ratio', 'Ratio_CI', 'LI', 'LI_CI', 'PE', 'PE_CI', 'PE_noise', 'PE_excess', 'Include', 'ExcludeReason'});
 
 LinAmp = struct('Meta', Meta, 'Single', Single, 'Paired', Paired, 'Results', R, 'Table', Table); %#ok<NASGU>
 LinAmp.Single = Single;  LinAmp.Paired = Paired;  LinAmp.Results = R;
 save(save_path, 'LinAmp', '-v7.3');
 fprintf('\nSaved: %s\n', save_path);
-disp(Table(:, {'Type', 'ChA', 'ChB', 'Amp_uA', 'PTD_ms', 'nAct', 'Actual', 'Pred', 'Ratio', 'LI', 'PE', 'PE_noise'}));
+disp(Table(:, {'Type', 'ChA', 'ChB', 'Amp_uA', 'PTD_ms', 'nAct', 'nA', 'nB', 'Ratio', 'LI', 'PE', 'PE_noise', 'Include'}));
 
 
 %% =============================== HELPERS ==============================
@@ -699,7 +755,7 @@ end
 
 function q = prc_(x, p)
 % percentiles without the Statistics toolbox (linear interpolation)
-x = sort(x(isfinite(x)));
+x = sort(x(isfinite(x)));  x = x(:)';
 if isempty(x), q = nan(size(p)); return; end
 n = numel(x);  pos = 1 + (n - 1) * p / 100;
 lo = floor(pos);  hi = ceil(pos);  w = pos - lo;

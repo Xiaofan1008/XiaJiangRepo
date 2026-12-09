@@ -618,7 +618,7 @@ end
 
 function q = prc_(x, p)
 % percentiles without the Statistics toolbox (linear interpolation)
-x = sort(x(isfinite(x)));
+x = sort(x(isfinite(x)));  x = x(:)';
 if isempty(x), q = nan(size(p)); return; end
 n = numel(x);  pos = 1 + (n - 1) * p / 100;
 lo = floor(pos);  hi = ceil(pos);  w = pos - lo;

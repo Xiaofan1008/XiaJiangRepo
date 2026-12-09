@@ -48,15 +48,15 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single3';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim3';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq3';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim9';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq9';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [8:32];
+Channel_Range = [9:23,26:32];
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Amps_To_Check = [];           % [] = every amplitude in the Sim / Seq folders
@@ -435,6 +435,7 @@ if Plot_Amp_Curve
     grid(axR, 'on');  axR.GridAlpha = 0.12;  box(axR, 'off');
     yline(axL, 1, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
     set(axL, 'XTick', allA);  xlim(axL, [min(allA) - 0.5, max(allA) + 0.5]);
+    ylim([0.1 1.2]);
     xlabel(axL, 'amplitude (uA)');  ylabel(axL, 'linearity ratio (actual / predicted)');
     title(axL, 'LINEARITY RATIO vs amplitude (1 = linear; unstable when the prediction is near 0)', 'FontSize', 9);
     legend(axL, hL, lL, 'Location', 'best', 'Box', 'off', 'FontSize', 7, 'Interpreter', 'none');

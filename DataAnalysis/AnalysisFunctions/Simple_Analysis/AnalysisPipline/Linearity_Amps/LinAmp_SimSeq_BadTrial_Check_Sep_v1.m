@@ -48,18 +48,18 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim9';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq9';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single6';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim6';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq6_5ms';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [9:23,26:32];
+Channel_Range = [14,19,22,31,32];
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
-Amps_To_Check = [];           % [] = every amplitude in the Sim / Seq folders
+Amps_To_Check = [6 10];           % [] = every amplitude in the Sim / Seq folders
 PTDs_To_Check = [];           % Seq PTDs (ms), [] = all
 
 baseline_win_ms = [-50 -5];

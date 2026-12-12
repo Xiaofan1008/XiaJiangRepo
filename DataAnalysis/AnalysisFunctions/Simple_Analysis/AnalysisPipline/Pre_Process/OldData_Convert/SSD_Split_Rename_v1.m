@@ -32,7 +32,10 @@ clear; clc;
 
 %% ================= USER SETTINGS =================
 Root_Folder     = '/Volumes/MACData/Data/Data_Xia';
-Dataset_Folders = {'/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single1'};
+Dataset_Folders = {
+                % '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim5'
+                   '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single5' 
+};
 Animals         = arrayfun(@(k) sprintf('DX%03d', k), 5:25, 'UniformOutput', false);
 Folder_Pattern  = '*';
 Final_Var_Order = {'sp_zcross', 'sp_SSD'};

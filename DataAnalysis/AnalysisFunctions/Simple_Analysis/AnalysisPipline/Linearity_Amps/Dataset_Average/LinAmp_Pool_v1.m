@@ -59,15 +59,28 @@ Files = {
     'DX011_LinAmp_Xia_Exp1_Seq4_5ms_new.mat'
     'DX011_LinAmp_Xia_Exp1_Seq5_5ms.mat'
     'DX011_LinAmp_Xia_Exp1_Seq6_5ms.mat'
-    'DX011_LinAmp_Xia_Exp1_seq7.mat'
-    'DX011_LinAmp_Xia_Exp1_Seq8.mat'
+    'DX011_LinAmp_Xia_Exp1_seq7_excluded.mat'
+    'DX011_LinAmp_Xia_Exp1_Seq8_Excluded.mat'
     'DX011_LinAmp_Xia_Exp1_Seq9.mat'
+    'DX012_LinAmp_Xia_Exp1_Seq1_5ms.mat'
+    'DX012_LinAmp_Xia_Exp1_Seq2_5ms_excluded.mat'
+    'DX012_LinAmp_Xia_Exp1_Seq4_5ms.mat'
+    'DX012_LinAmp_Xia_Exp1_Seq6_5ms.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim1.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim2.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim3_Excluded.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim4.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim5.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim6.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim7.mat'
+    'DX013_LinAmp_Xia_Exp1_Seq_Sim8.mat'
 };
 
 Average_Seq_Orders   = true;
 Use_Include          = true;    % honour each file's Include column
 Pool_Min_Good_Trials = 0;       % extra rule: leave out rows with fewer good trials (Sim/Seq, A or B); 0 = off
 Min_Pairs_Per_Amp    = 3;       % fewer pairs at an amplitude -> drawn open / faint, no statistics
+Ratio_Axis           = 'linear';   % ratio y axis: 'log' (fold change, 0.5 and 2 equally far from 1) | 'linear' (display only; still the geometric mean)
 Count_Unit    = 'per_ch';       % figure 6: 'per_ch' (net spikes / trial per range channel) | 'sum' (summed over the range)
 Plot_Count_vs_Linearity = false;% figure 7 on / off
 Count_Measure = 'pred_per_ch'; % x of figure 7: 'pred_per_ch' | 'pred_sum' | 'actual_per_ch' | 'actual_sum' (net spikes / trial)
@@ -243,7 +256,8 @@ nTxt = sprintf('%d pairs from %d animal(s): %s', nP, numel(animals), strjoin(ani
 meas = {'logr', 'LI', 'PE'};
 ttl  = {'Linearity ratio (geometric mean across pairs, 95% CI)', 'Linearity index LI (mean across pairs, 95% CI)', ...
         'Pattern error (mean across pairs, 95% CI; dashed = mean noise level)'};
-ylab = {'actual / predicted (log scale)', 'LI = (actual - pred) / (actual + pred)', 'pattern error  \Sigma|actual - pred| / \Sigma pred'};
+assert(any(strcmpi(Ratio_Axis, {'log', 'linear'})), 'Ratio_Axis must be ''log'' or ''linear''.');
+ylab = {sprintf('actual / predicted (%s scale)', lower(Ratio_Axis)), 'LI = (actual - pred) / (actual + pred)', 'pattern error  \Sigma|actual - pred| / \Sigma pred'};
 for mi = 1:3
     fig = figure('Color', 'w', 'Name', ['Pooled | ' meas{mi}], 'NumberTitle', 'off');
     ax = axes(fig);  hold(ax, 'on');
@@ -283,8 +297,8 @@ for mi = 1:3
     end
     switch mi
         case 1
-            set(ax, 'YScale', 'log');  yline(ax, 1, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
-            set(ax, 'YTick', [0.125 0.25 0.5 0.75 1 1.5 2 4 8]);
+            set(ax, 'YScale', lower(Ratio_Axis));  yline(ax, 1, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
+            if strcmpi(Ratio_Axis, 'log'), set(ax, 'YTick', [0.125 0.25 0.5 0.75 1 1.5 2 4 8]); end
         case 2
             yline(ax, 0, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
         otherwise
@@ -452,9 +466,10 @@ for g = 1:nG
     lL{end+1} = sprintf('%s (binned mean)', groups{g}); %#ok<SAGROW>
 end
 for a = 1:nAm, hL(end+1) = plot(ax, NaN, NaN, 's', 'MarkerFaceColor', ampCol(a, :), 'MarkerEdgeColor', ampCol(a, :)); lL{end+1} = sprintf('%g uA', amps(a)); end %#ok<SAGROW>
-set(ax, 'XScale', 'log', 'YScale', 'log', 'YTick', [0.125 0.25 0.5 0.75 1 1.5 2 4 8]);
+set(ax, 'XScale', 'log', 'YScale', lower(Ratio_Axis));
+if strcmpi(Ratio_Axis, 'log'), set(ax, 'YTick', [0.125 0.25 0.5 0.75 1 1.5 2 4 8]); end
 yline(ax, 1, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
-xlabel(ax, xl);  ylabel(ax, 'linearity ratio (actual / predicted, log scale)');
+xlabel(ax, xl);  ylabel(ax, sprintf('linearity ratio (actual / predicted, %s scale)', lower(Ratio_Axis)));
 title(ax, {'Linearity vs response size: every pair x amplitude (colour = amplitude) + binned geometric mean (95% CI)', nTxt}, 'FontSize', 9);
 legend(ax, hL, lL, 'Location', 'eastoutside', 'Box', 'off');
 grid(ax, 'on');  ax.GridAlpha = 0.12;  box(ax, 'off');

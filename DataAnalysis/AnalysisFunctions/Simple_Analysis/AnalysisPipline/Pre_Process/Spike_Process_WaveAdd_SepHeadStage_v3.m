@@ -4,8 +4,8 @@
 % close all; 
 clear all; 
 clc;
-filename = '/Volumes/MACData/Data/Data_Xia/CJ287/Xia_Train_15Pulses_3_100Hz_30uA/Xia_Train_15Pulses_3_100Hz_30uA.mu_sab.dat';
-saveFile = '/Volumes/MACData/Data/Data_Xia/CJ287/Xia_Train_15Pulses_3_100Hz_30uA/Xia_Train_15Pulses_3_100Hz_30uAq.sp_xia.mat';
+filename = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single2_251125_131006/Xia_Exp1_Single2.mu_sab.dat';
+saveFile = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single2_251125_131006/Xia_Exp1_Single2.sp_xia.mat';
 
 % -------- PARAMETERS --------
 useAdaptiveThresh = false;  % false = global, true = adaptive

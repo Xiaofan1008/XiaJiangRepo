@@ -67,19 +67,19 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Animal_ID     = 'DX011';
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim9';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq9';
+Animal_ID     = 'DX012';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single6';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim6';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq6_5ms';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 BadTrial_Tag   = 'Amps';      % bad-trial files <folder name>_BadTrials_<Tag>.mat
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [9:23,26:32];
+Channel_Range = [14,19,22,31,32];
 
-Amps_To_Use = [];             % [] = every amplitude in the Sim / Seq folders
+Amps_To_Use = [6,10];             % [] = every amplitude in the Sim / Seq folders
 PTDs_To_Use = [];             % Seq PTDs (ms), [] = all
 
 % ---- conditions to leave out of the result (still computed and saved, Include = false) ----
@@ -91,6 +91,9 @@ Exclude_Conditions = {
   % 'sim' [12,16], 6,0;
   % 'sim' [12,16], 8,0;
   % 'sim' [12,16], 10,0;
+
+  % 'seq', [22 26],  6,       5;
+  % 'seq', [22 26],  10,       5;
 };
 
 baseline_win_ms = [-50 -5];

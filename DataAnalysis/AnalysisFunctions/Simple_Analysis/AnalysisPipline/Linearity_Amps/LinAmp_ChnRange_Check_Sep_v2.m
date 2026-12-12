@@ -30,9 +30,9 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq1_5ms';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim1';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single1';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single6';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim6';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq6_5ms';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 Channels_To_Plot = 1:32;      % channels plotted (map positions)
@@ -61,7 +61,8 @@ binMs             = 1;
 curveSmooth_ms    = 2;        % display only (Gaussian SD, ms); 0 = raw bins
 YLim_Min_Hz       = 20;
 Tile_FontSize     = 7;
-Title_Two_Lines   = true;     % true: 'ch N' on line 1, net counts on line 2
+Title_Two_Lines   = true;
+Show_Range_Frame  = false;    % true = green frame on the channels inside Channel_Range (stim channels are always marked in red)     % true: 'ch N' on line 1, net counts on line 2
 Figure_Window_Style     = 'docked';   % 'docked' | 'normal'
 Build_Figures_Invisibly = true;
 Max_Figures       = 150;
@@ -221,7 +222,8 @@ if curveSmooth_ms > 0
     gk = exp(-0.5*(xg/sdb).^2);  gk = gk / sum(gk);
 end
 O = struct('edges', edgesP, 'binMs', binMs, 'g', gk, 'aw', analysis_win_ms, 'yMin', YLim_Min_Hz, ...
-    'nCols', nTileCols, 'font', Tile_FontSize, 'xr', xRange_ms, 'twoLines', Title_Two_Lines);
+    'nCols', nTileCols, 'font', Tile_FontSize, 'xr', xRange_ms, 'twoLines', Title_Two_Lines, ...
+    'stim', pairStim, 'showRange', Show_Range_Frame);
 typeCol = struct('single', [0 0 0], 'sim', [0.85 0.2 0.2], 'seq', [0.45 0.2 0.75]);
 smTxt = ternary_(curveSmooth_ms > 0, sprintf(', smoothed %g ms', curveSmooth_ms), '');
 
@@ -268,7 +270,7 @@ if Plot_AmpCompare
             fig = newFig_(sprintf('Compare | %g uA | page %d/%d', a, pg, nPages), Figure_Window_Style, Build_Figures_Invisibly);
             [hL, axL] = drawTiles_(fig, chOrd(idxPg), chUse, rg, C, pulses, O);
             hdr = sprintf(['%g uA | page %d/%d | range: %s | PSTH %g ms bins%s | yellow = analysis window [%g,%g) ms, ' ...
-                'red lines = pulses | title: net count (spikes/trial) per curve | GREEN FRAME = inside the range'], ...
+                'red lines = pulses | title: net count (spikes/trial) per curve | RED tile = stim channel (A / B) | green frame = inside the range (Show_Range_Frame)'], ...
                 a, pg, nPages, fmtList_(rg), binMs, smTxt, analysis_win_ms);
             annotation(fig, 'textbox', [0 0.968 1 0.03], 'String', hdr, ...
                 'EdgeColor', 'none', 'HorizontalAlignment', 'center', 'FontSize', 9, 'Interpreter', 'none');
@@ -302,6 +304,16 @@ if Plot_Overview
         if ~isfinite(cmax) || cmax <= 0, cmax = 1; end
         caxis(ax, [-cmax cmax]);  colormap(ax, divMap_());
         cb = colorbar(ax);  cb.Label.String = 'net count (spikes/trial)';
+        if ~isempty(pairStim)
+            sl = {'A', 'B'};  sch = [pairStim(1) pairStim(end)];
+            for q = 1:2
+                cx = find(chOrd == sch(q), 1);
+                if isempty(cx), continue; end
+                rectangle(ax, 'Position', [cx - 0.5, 0.5, 1, size(V, 1)], 'EdgeColor', [0.85 0 0], 'LineWidth', 2, 'LineStyle', '--');
+                text(ax, cx, 0.45, ['STIM ' sl{q}], 'Color', [0.85 0 0], 'FontWeight', 'bold', 'FontSize', 8, ...
+                    'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Clipping', 'off');
+            end
+        end
         inPos = find(ismember(chOrd, rg));
         if ~isempty(inPos)
             br = [1 find(diff(inPos) > 1) + 1; find(diff(inPos) > 1), numel(inPos)];
@@ -379,16 +391,25 @@ for kk = 1:numel(chPg)
     xlim(ax, O.xr);  ylim(ax, [0 ymax]);
     set(ax, 'FontSize', O.font, 'Box', 'off', 'TickLength', [0.02 0.02]);
     if row_ < nR-1, set(ax, 'XTickLabel', []); end
-    inR = ismember(ch, rg);
+    inR = ismember(ch, rg) && O.showRange;
+    stimLbl = '';
+    if ~isempty(O.stim) && ch == O.stim(1), stimLbl = 'STIM A | '; end
+    if numel(O.stim) >= 2 && ch == O.stim(end), stimLbl = 'STIM B | '; end
     if O.twoLines
-        ttl = {sprintf('ch %d', ch), strjoin(tags, '  ')};
+        ttl = {sprintf('%sch %d', stimLbl, ch), strjoin(tags, '  ')};
     else
-        ttl = sprintf('ch %d | %s', ch, strjoin(tags, ' '));
+        ttl = sprintf('%sch %d | %s', stimLbl, ch, strjoin(tags, ' '));
     end
-    title(ax, ttl, 'FontSize', O.font, 'Color', ternary_(inR, [0 0.5 0.1], [0.3 0.3 0.3]), 'FontWeight', 'bold', 'Interpreter', 'none');
+    tcol = [0.3 0.3 0.3];
+    if inR, tcol = [0 0.5 0.1]; end
+    if ~isempty(stimLbl), tcol = [0.85 0 0];  set(ax, 'Color', [1 0.92 0.92]); end
+    title(ax, ttl, 'FontSize', O.font, 'Color', tcol, 'FontWeight', 'bold', 'Interpreter', 'none');
     if kk == 1, hLeg = [hC, hP];  axLeg = ax; end
     if inR
         annotation(fig, 'rectangle', [pos(1)-0.003, pos(2)-0.004, pos(3)+0.006, th+0.002], 'Color', [0 0.65 0.15], 'LineWidth', 1.8);
+    end
+    if ~isempty(stimLbl)
+        annotation(fig, 'rectangle', [pos(1)-0.005, pos(2)-0.006, pos(3)+0.010, th+0.006], 'Color', [0.85 0 0], 'LineWidth', 2.5);
     end
 end
 end

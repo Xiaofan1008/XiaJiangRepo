@@ -31,31 +31,24 @@ clear; clc;
 
 %% ============================ USER SETTINGS ===========================
 
-sim_folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim9';
-seq_folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq9';
+sim_folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim6';
+seq_folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq6_5ms';
 pair_bad = {
   % [A B]     Amp(uA)  PTD(ms)  trials
-    [16 20],   1,       0,       [2 4 6 8 12 22 25 29];
-    [16 20],   2,       0,       [4 6 7 9 19 20 28];
-    [16 20],   3,       0,       [9 18 19 21 22 24 27 29 30];
-    [16 20],   4,       0,       [1 8 14 26];
-    [16 20],   5,       0,       [7 8 13 17 18 22 25 28];
-    [16 20],   6,       0,       [1 3 4 7 13 14 15 19 20 21 23 24 25 26 28 29];
-    [16 20],   8,       0,       [1 3 6 7 8 10 11 13 14 15 16 17 21 25 27];
-    [16 20],   10,      0,       [1 2 4 5 7 8 9 10 17 19 20 22 24 26];
-    [16 20],   1,       5,       [4 6 7 13 14 15 20 21 22 23];
-    [16 20],   2,       5,       [1 3 6 8 10 14 18 20 21 25 26 27];
-    [16 20],   3,       5,       [3 5 6 7 10 17 20 25 28];
-    [16 20],   4,       5,       [2 3 4 7 10 12 13 14 15 16 17 22 23 25 28 29 30];
-    [16 20],   5,       5,       [3 6 7 9 11 12 14 16 17 18 19 20 30];
-    [16 20],   6,       5,       [4 8 10 13 15 19 22];
-    [16 20],   8,       5,       [6 8 15 17 27 29];
-    [16 20],   10,      5,       [1 7 8 15 29];
+
+    [19 23],   6,       0,       [1:7 8 10 14 15 17 18 19 25 26 27 28 29 30];
+    [19 23],   10,      0,       [4 5 7 10 12 18 19 20 23];
+
+    [19 23],   6,       5,       [1 2 3 4 6 7 9 11 15 17 24 27];
+    [19 23],   10,      5,       [11 15 21];
+
+    [23 19],   6,       5,       [1 2 3 14 20 24 27 28 30];
+    [23 19],   10,      5,       [1 10 15 19 22];
     
 };
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
-Checklist_Amps = [];          % amplitudes the REVIEW CHECKLIST looks at ([] = all in the folder)
+Checklist_Amps = [6 10];          % amplitudes the REVIEW CHECKLIST looks at ([] = all in the folder)
 Do_Save        = true;
 Create_Backup_If_Output_Exists = false;
 Amp_Tol  = 1e-3;

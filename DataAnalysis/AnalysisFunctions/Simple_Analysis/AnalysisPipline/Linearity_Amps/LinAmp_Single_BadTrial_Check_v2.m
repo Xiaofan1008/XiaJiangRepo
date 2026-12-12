@@ -45,12 +45,12 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
-Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
+Single_Folder  = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single8';
+Electrode_Type = 2;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [9:23,26:32];
+Channel_Range = [22:27,29];
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Amps_To_Check     = [];   % [] = every amplitude in the folder

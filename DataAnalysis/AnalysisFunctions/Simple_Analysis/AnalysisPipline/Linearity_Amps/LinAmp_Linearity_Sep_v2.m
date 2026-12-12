@@ -51,16 +51,16 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 %% ============================ USER SETTINGS ===========================
 
 Animal_ID     = 'DX010';
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Single9';
-Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Sim9';
-Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX011/Xia_Exp1_Seq9';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single2';
+Sim_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Sim2';
+Seq_Folder    = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Seq2_5ms';
 
 Electrode_Type = 1;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 BadTrial_Tag   = 'Amps';      % bad-trial files <folder name>_BadTrials_<Tag>.mat
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [9:23,26:32];
+Channel_Range = [13,17];
 
 Amps_To_Use = [];             % [] = every amplitude in the Sim / Seq folders
 PTDs_To_Use = [];             % Seq PTDs (ms), [] = all
@@ -69,6 +69,9 @@ PTDs_To_Use = [];             % Seq PTDs (ms), [] = all
 Min_Good_Trials    = 0;       % leave out a condition if Sim/Seq, single A or single B has fewer good trials; 0 = off
 Exclude_Conditions = {
   % type   [A B]     Amp(uA)  PTD(ms)
+  % 'sim', [20 24],  3,       0;
+  % 'seq', [20 24],  3,       5;
+  % 'seq', [24 20],  3,       5;
 };
 
 baseline_win_ms = [-50 -5];

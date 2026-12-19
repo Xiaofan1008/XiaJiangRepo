@@ -26,20 +26,12 @@ clear; clc;
 %% ============================ USER SETTINGS ===========================
 
 SpXia_Files = {
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single1/Xia_Exp1_Single1.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim1/Xia_Exp1_Seq_Sim1.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single2/Xia_Exp1_Single2.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim2/Xia_Exp1_Seq_Sim2.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single3/Xia_Exp1_Single3.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim3/Xia_Exp1_Seq_Sim3.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single4/Xia_Exp1_Single4.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim4/Xia_Exp1_Seq_Sim4.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single6/Xia_Exp1_Single6.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim6/Xia_Exp1_Seq_Sim6.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single7/Xia_Exp1_Single7.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim7/Xia_Exp1_Seq_Sim7.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single8/Xia_Exp1_Single8.sp_xia.mat';
-    '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia_Exp1_Seq_Sim8.sp_xia.mat';
+    '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single1/Xia_Single1.sp_xia.mat';
+    '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single2/Xia_Single2.sp_xia.mat';
+    '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single3/Xia_Single3.sp_xia.mat';
+    '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single4_new/Xia_Single4_new.sp_xia.mat';
+    '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single5/Xia_Single5.sp_xia.mat';
+    '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single6/Xia_Single6.sp_xia.mat';
 };
 
 Do_Save   = true;     % false = dry run (checks and counts only, nothing written or renamed)

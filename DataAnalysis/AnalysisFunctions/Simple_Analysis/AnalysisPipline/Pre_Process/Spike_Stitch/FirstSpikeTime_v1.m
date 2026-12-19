@@ -28,12 +28,12 @@ clear all; clc;
 addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/'));
 
 %% ================= USER SETTINGS =================
-data_folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8';
-                    % folder holding this dataset's trigger
-                    % (*.trig.dat) and stim-protocol
-                    % (*_exp_datafile_*.mat) files.
+                % folder holding this dataset's trigger
+                % (*.trig.dat) and stim-protocol
+                % (*_exp_datafile_*.mat) files.
+data_folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6';
+times_file  = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6/Xia_Seq_Sim6.sp_xia_filtered.mat';
 
-times_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia_Exp1_Seq_Sim8.sp_xia_filtered.mat';
                     % the FILTERED spike-times file for this SAME
                     % dataset (sp_clipped) -- entered directly.
 

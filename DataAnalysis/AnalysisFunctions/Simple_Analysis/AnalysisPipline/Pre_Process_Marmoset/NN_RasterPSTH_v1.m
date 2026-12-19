@@ -16,18 +16,18 @@
 clear all; clc;
 
 %% ================= USER SETTINGS =================
-data_folder = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses3_100Hz_30uA';
-spike_file  = '/Volumes/MACData/Data/Data_Xia/CJ288/Xia_15Pulses3_100Hz_30uA/Xia_15Pulses3_100Hz_30uA.sp_xia_filtered.mat';
+data_folder = '/Volumes/MACData/Data/Data_Xia/YS004/Part2_261215_141814';
+spike_file  = '/Volumes/MACData/Data/Data_Xia/YS004/Part2_261215_141814/Part2.sp_xia.mat';
 
-condList = [1 16];          % condition numbers to plot ([] = print the table and stop)
-chList   = [1:32];       % channels to plot (index in sp_clipped)
+condList = [1:20];          % condition numbers to plot ([] = print the table and stop)
+chList   = [33:64];       % channels to plot (index in sp_clipped)
 mode     = 'overlay';  % 'separate' or 'overlay'
 
 xRange     = [];        % [from to] ms after the trigger; [] = automatic (see next two)
-xPre       = 10;        % automatic range: ms before the trigger
-xPostLast  = 30;        % automatic range: ms after the LAST pulse of the longest chosen condition
+xPre       = 20;        % automatic range: ms before the trigger
+xPostLast  = 50;        % automatic range: ms after the LAST pulse of the longest chosen condition
 binMs      = 1;         % PSTH bin width (ms)
-smoothMs   = 0;         % Gaussian smoothing of the PSTH (ms, std); 0 = none
+smoothMs   = 2;         % Gaussian smoothing of the PSTH (ms, std); 0 = none
 yMaxPSTH   = [];        % fixed top of the PSTH axis (spikes/s); [] = automatic
 showPulses = true;      % dashed lines at the pulse times
 maxTrials  = Inf;       % show at most this many trials per condition (the first ones)

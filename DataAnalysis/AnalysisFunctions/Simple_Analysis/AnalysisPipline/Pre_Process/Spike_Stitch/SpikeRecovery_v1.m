@@ -41,15 +41,15 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/'));
 
 %% ================= USER SETTINGS =================
 % -------- Single-pulse (source) dataset --------
-single_wf_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single8/Xia_Exp1_Single8.sp_xia_waveforms_filtered.mat';
-single_folder  = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single8';
+single_wf_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single6/Xia_Single6.sp_xia_waveforms_filtered.mat';
+single_folder  = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single6';
 
 % -------- Sequential (target) dataset --------
-seq_wf_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia_Exp1_Seq_Sim8.sp_xia_waveforms_filtered.mat';
-seq_folder  = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8';
+seq_wf_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6/Xia_Seq_Sim6.sp_xia_waveforms_filtered.mat';
+seq_folder  = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6';
 
 % -------- First-spike-time file (from FirstSpikeTime_Sequential_v2.m) --------
-fst_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia_Exp1_Seq_Sim8.sp_xia_FirstSpikeTimes.mat';
+fst_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6/Xia_Seq_Sim6.sp_xia_FirstSpikeTimes.mat';
 
 pulse_offset_ms = 0;     % extra shift applied when injecting into the
                          % sequential timeline (0 = none)

@@ -32,17 +32,17 @@ clear; clc;
 
 %% ============================ USER SETTINGS ===========================
 
-simseq_folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8';
+simseq_folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1';
 pair_bad = {
   % [A B]     Amp(uA)  PTD(ms)  trials
-    [25 30],   5,       0,       [29:40 41:45];
-    [25 30],   6,       0,       [18:31];
+    [3 7],   5,       0,       [];
+    [3 7],   6,       0,       [];
 
-    [25 30],   5,       5,       [2 3 5 6 8 7 12 14 17 18 20 21 22 25];
-    [25 30],   6,       5,       [1 2 4 5 8 10 11 13 15 18 22 25];
+    [3 7],   5,       5,       [2 3 5 6 8 7 12 14 17 18 20 21 22 25];
+    [3 7],   6,       5,       [1 2 4 5 8 10 11 13 15 18 22 25];
 
-    [30 25],   5,       5,       [2 6 7 8];
-    [30 25],   6,       5,       [2 3 10 20 21 25];
+    [7 3],   5,       5,       [2 6 7 8];
+    [7 3],   6,       5,       [2 3 10 20 21 25];
 };
 
 Seq_PTD_ms     = 5;           % the Seq PTD of the amplitude analysis (only PTD 0 and this one can be entered)

@@ -4,8 +4,8 @@
 % close all; 
 clear all; 
 clc;
-filename = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single2_251125_131006/Xia_Exp1_Single2.mu_sab.dat';
-saveFile = '/Volumes/MACData/Data/Data_Xia/DX012/Xia_Exp1_Single2_251125_131006/Xia_Exp1_Single2.sp_xia.mat';
+filename = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia.mu_sab.dat';
+saveFile = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia_Exp1_Seq_Sim8.sp_xia.mat';
 
 % -------- PARAMETERS --------
 useAdaptiveThresh = false;  % false = global, true = adaptive
@@ -20,7 +20,7 @@ post_ms = 300;              % post-trigger window (ms)
 stim_dur_ms = 0.5;          % stimulation duration (ms)
 artefact_cut_ms = 10;       % (used if strobe=1)
 half_snip = round((snippet_ms/2) * fs / 1000);
-Electrode_Type = 1; % 0:single shank rigid; 1:single shank flex; 2:four shank flex; 3:64chn+32chn hybrid
+Electrode_Type = 2; % 0:single shank rigid; 1:single shank flex; 2:four shank flex; 3:64chn+32chn hybrid
 
 % -------- PROBES (map positions) --------
 % Identity/grouping used for bad-trial rejection, labeling, and the
@@ -31,9 +31,12 @@ Electrode_Type = 1; % 0:single shank rigid; 1:single shank flex; 2:four shank fl
 % probe_elecs = {1:64, 65:96};
 
 % Single Flex probe
-probe_names = {'Single shank (Port A)'};
-probe_elecs = {1:32};
+% probe_names = {'Single shank (Port A)'};
+% probe_elecs = {1:32};
 
+% Four Flex probe
+probe_names = {'4-shank (Ports A+B)'};
+probe_elecs = {1:64};
 % -------- HEADSTAGES (map positions) --------
 % Electrode_Type==3 (64chn+32chn hybrid) is wired through THREE physical
 % Intan headstages, each with its own amplifier/charge-recovery hardware:
@@ -58,8 +61,12 @@ probe_elecs = {1:32};
 % hs_elecs = {1:32, 33:64, 65:96};
 
 % Single Flex probe
-hs_names = {'HS-A (single shank, port A)'};
-hs_elecs = {1:32};
+% hs_names = {'HS-A (single shank, port A)'};
+% hs_elecs = {1:32};
+
+% Hybrid
+hs_names = {'HS-A (shank 1+4)', 'HS-B (shank 2+3)'};
+hs_elecs = {1:32, 33:64};
 
 % -------- THRESHOLD SETTINGS PER HEADSTAGE --------
 % threshold_method: 'mad' = coeff x robust noise (median|x|/0.6745), not

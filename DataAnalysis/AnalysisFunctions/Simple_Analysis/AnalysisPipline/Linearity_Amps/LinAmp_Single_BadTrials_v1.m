@@ -30,10 +30,15 @@ clear; clc;
 
 %% ============================ USER SETTINGS ===========================
 
-single_folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single1';
+single_folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single3';
 single_bad = {
   % StimCh  Amp(uA)  trials
-     7,       10,      [19];
+     39,      5,       [2 4 5 6 9 11 15 17 18 19 24 25];
+     39,      6,       [1 5 6 9 13 22 25];
+     39,      10,      [6 9 10 23 24];
+     43,      5,       [7 8 19 20 22 23 24];
+     43,      6,       [2 5 6 7 10 15 20 24];
+     43,      10,      [6 8 13 16 18 22 24];
 };
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')

@@ -35,8 +35,8 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single1';
-SimSeq_Folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single3';
+SimSeq_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim3';
 Seq_PTD_ms    = 5;            % amplitude analysis: Sim = PTD 0, Seq = PTD Seq_PTD_ms; all other PTDs are ignored
 
 Electrode_Type = 2;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid

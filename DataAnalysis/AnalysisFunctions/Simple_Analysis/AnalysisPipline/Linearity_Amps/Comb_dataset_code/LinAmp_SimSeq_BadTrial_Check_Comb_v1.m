@@ -53,15 +53,15 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 
 %% ============================ USER SETTINGS ===========================
 
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single1';
-SimSeq_Folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single3';
+SimSeq_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim3';
 Seq_PTD_ms    = 5;            % amplitude analysis: Sim = PTD 0, Seq = PTD Seq_PTD_ms; all other PTDs are ignored
 
 Electrode_Type = 2;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
 FS_fallback    = 30000;
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [1:16];          % CHOOSE with LinAmp_ChnRange_Check_Comb_v1 (responding channels, e.g. the stim shank)
+Channel_Range = [34,35,37:48,55,57,59,61];          % CHOOSE with LinAmp_ChnRange_Check_Comb_v1 (responding channels, e.g. the stim shank)
 
 BadTrial_Tag = 'Amps';     % bad-trial file = <folder name>_BadTrials_<Tag>.mat (e.g. 'Amps', later 'ISI')
 Amps_To_Check = [];           % [] = every amplitude in the Sim / Seq folders
@@ -71,15 +71,14 @@ analysis_win_ms = [0 20];
 
 % ---- rules (spikes per channel per trial) ----
 Use_LowRule      = false;  lowThreshold     = 0;
-Use_HighRule     = true;   highThreshold    = 5;
+Use_HighRule     = false;   highThreshold    = 5;
 Use_RespMADRule  = true;   respMAD_k        = 4;
 Use_MaxChRule    = true;   maxChThreshold   = 20;
-Use_BaseAbsRule  = true;   baseAbsThreshold = 3;
+Use_BaseAbsRule  = false;   baseAbsThreshold = 3;
 Use_BaseMADRule  = true;   baseMAD_k        = 4;
 respMAD_floor    = 0.3;    % smallest MAD used by RESP-MAD (spikes/chn)
 baseMAD_floor    = 0.3;    % smallest MAD used by BASE-MAD (spikes/chn)
 Exclude_ExistingBad_FromStats = true;
-
 % ---- prediction display ----
 Show_Linearity_Limits = true;      % purple dotted lines at predicted x Linearity_Limits (display only)
 Linearity_Limits      = [0.5 2];

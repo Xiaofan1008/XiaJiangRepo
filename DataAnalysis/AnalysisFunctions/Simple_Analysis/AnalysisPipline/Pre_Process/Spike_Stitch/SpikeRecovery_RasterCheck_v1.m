@@ -28,17 +28,17 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/'));
 
 %% ================= USER SETTINGS =================
 % -------- Single-pulse (source) dataset --------
-single_times_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single1/Xia_Single1.sp_xia_filtered.mat';
-single_folder     = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Single1';
+single_times_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single1/Xia_Exp1_Single1.sp_xia_filtered.mat';
+single_folder     = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single1';
 
 % -------- Sequential dataset --------
-seq_filtered_times_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1/Xia_Seq_Sim1.sp_xia_filtered.mat';
+seq_filtered_times_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim1/Xia_Exp1_Seq_Sim1.sp_xia_filtered.mat';
                   
-seq_stitched_times_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1/Xia_Seq_Sim1.sp_xia_stitched.mat';
+seq_stitched_times_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim1/Xia_Exp1_Seq_Sim1.sp_xia_stitched.mat';
 
-seq_folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1';
+seq_folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim1';
 
-fst_file = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim1/Xia_Seq_Sim1.sp_xia_FirstSpikeTimes.mat';
+fst_file = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim1/Xia_Exp1_Seq_Sim1.sp_xia_FirstSpikeTimes.mat';
 
 Electrode_Type = 2;     % 0:single shank rigid; 1:single shank flex; 2:four shank flex
 
@@ -46,7 +46,7 @@ Electrode_Type = 2;     % 0:single shank rigid; 1:single shank flex; 2:four shan
 target_channels = [1:5];
 plot_amps       = [10];
 target_PTDs     = [];   % which sequential PTDs to plot; [] = all > 0
-target_sets     = [2]; 
+target_sets     = [1]; 
 
 ras_win    = [-10 50];   % ms
 bin_ms     = 1;

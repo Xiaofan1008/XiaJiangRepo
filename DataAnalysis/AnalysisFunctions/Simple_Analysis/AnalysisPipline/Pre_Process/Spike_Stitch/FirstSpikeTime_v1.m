@@ -31,13 +31,13 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions/'));
                 % folder holding this dataset's trigger
                 % (*.trig.dat) and stim-protocol
                 % (*_exp_datafile_*.mat) files.
-data_folder = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6';
-times_file  = '/Volumes/MACData/Data/Data_Xia/DX014/Xia_Seq_Sim6/Xia_Seq_Sim6.sp_xia_filtered.mat';
+data_folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8';
+times_file  = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8/Xia_Exp1_Seq_Sim8.sp_xia_filtered.mat';
 
                     % the FILTERED spike-times file for this SAME
                     % dataset (sp_clipped) -- entered directly.
 
-win_ms = 10;        % how far past PTD to search for the first real spike (ms)
+win_ms = 12;        % how far past PTD to search for the first real spike (ms)
 FS     = 30000;     % sampling rate (overridden below if saved in the file)
 
 %% ================= LOAD DATA =================

@@ -73,8 +73,8 @@ addpath(genpath('/Volumes/MACData/Data/Data_Xia/AnalysisFunctions'));
 %% ============================ USER SETTINGS ===========================
 
 Animal_ID     = 'DX013';
-Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single8';
-SimSeq_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim8';
+Single_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Single3';
+SimSeq_Folder = '/Volumes/MACData/Data/Data_Xia/DX013/Xia_Exp1_Seq_Sim3';
 Seq_PTD_ms    = 5;            % amplitude analysis: Sim = PTD 0, Seq = PTD Seq_PTD_ms; all other PTDs are ignored
 
 Electrode_Type = 2;           % 0 single shank rigid | 1 single shank flex | 2 four-shank | 3 hybrid
@@ -82,7 +82,7 @@ FS_fallback    = 30000;
 BadTrial_Tag   = 'Amps';      % bad-trial files <folder name>_BadTrials_<Tag>.mat
 
 % ---- responding channels: ONE range used for every amplitude (map positions) ----
-Channel_Range = [22:27,29(On)];          % CHOOSE with LinAmp_ChnRange_Check_Comb_v1 (responding channels, e.g. the stim shank)
+Channel_Range = [34,35,37:48,55,57,59,61];          % CHOOSE with LinAmp_ChnRange_Check_Comb_v1 (responding channels, e.g. the stim shank)
 
 Amps_To_Use = [];             % [] = every amplitude in the Sim / Seq folders
 
@@ -247,7 +247,11 @@ for c = 1:nC
     r.act_ch  = mean(netAct, 1);  r.predA_ch = mean(netA, 1);  r.predB_ch = mean(netB, 1);
     r.pred_ch = r.predA_ch + r.predB_ch;
     tA = sum(netAct(:, rg), 2);  tPa = sum(netA(:, rg), 2);  tPb = sum(netB(:, rg), 2);
-    r.act_sum = mean(tA);  r.predA_sum = mean(tPa);  r.predB_sum = mean(tPb);  r.pred_sum = r.predA_sum + r.predB_sum;
+    r.act_sum = mean(tA);  r.predA_sum = mean(tPa);  r.predB_sum = mean(tPb);  
+    % Prediction
+    r.pred_sum = (r.predA_sum + r.predB_sum)*1;
+    % r.pred_sum = r.predA_sum + r.predB_sum;
+
     r.act_mean = r.act_sum / numel(rg);  r.pred_mean = r.pred_sum / numel(rg);
     r.ratio = r.act_sum / r.pred_sum;
     r.LI = (r.act_sum - r.pred_sum) / (r.act_sum + r.pred_sum);
